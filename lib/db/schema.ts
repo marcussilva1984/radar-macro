@@ -117,6 +117,33 @@ export const b3Ideas = pgTable(
   (t) => [index("b3_ideas_kind_idx").on(t.kind)]
 );
 
+// Estado do regime de tensão — salvo a cada rodada do cron semanal.
+// Pra detectar virada (baixa→média, média→alta, etc.) e mandar Telegram só nesse caso.
+export const tensionState = pgTable("tension_state", {
+  id: serial("id").primaryKey(),
+  level: text("level").notNull(), // 'baixa' | 'média' | 'alta'
+  score: doublePrecision("score").notNull(),
+  headline: text("headline").notNull(),
+  recordedAt: timestamp("recorded_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+// Histórico semanal das maiores quebras de correlação entre ativos de fluxo.
+// Cada semana salva os top-5 pares com maior shift (|corr7d - corr30d|).
+export const correlationBreaks = pgTable(
+  "correlation_breaks",
+  {
+    id: serial("id").primaryKey(),
+    weekStart: timestamp("week_start", { withTimezone: true }).notNull(),
+    pairA: text("pair_a").notNull(),
+    pairB: text("pair_b").notNull(),
+    corr7d: doublePrecision("corr7d"),
+    corr30d: doublePrecision("corr30d"),
+    shift: doublePrecision("shift"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("correlation_breaks_week_idx").on(t.weekStart)]
+);
+
 // Lançamentos manuais de saldo por corretora — você preenche periodicamente, e o app calcula
 // lucro/porcentagem em janelas de 7/15/30 dias a partir da série de saldos + aportes/saques.
 export const brokerBalances = pgTable(

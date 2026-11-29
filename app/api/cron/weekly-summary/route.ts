@@ -7,6 +7,10 @@ import { db } from "@/lib/db/client";
 import { youtubeVideos } from "@/lib/db/schema";
 import { and, eq, gte } from "drizzle-orm";
 import { getBrokerSummaries, getMonthToDateStats, getMonthlyGoalPct, type PeriodStats } from "@/lib/brokerPortfolio";
+import { saveCorrelationBreaks } from "@/lib/correlations";
+import { getTensionIndex } from "@/lib/tensionIndex";
+import { tensionState } from "@/lib/db/schema";
+import { desc as orderDesc } from "drizzle-orm";
 
 export const maxDuration = 60;
 
@@ -17,7 +21,19 @@ export async function GET(req: Request) {
   }
 
   try {
-    const summary = await saveWeeklySummary();
+    const [summary, , tension] = await Promise.all([saveWeeklySummary(), saveCorrelationBreaks(), getTensionIndex()]);
+
+    // Detecta virada de régime e manda Telegram imediato se mudou.
+    const [previousState] = await db.select().from(tensionState).orderBy(orderDesc(tensionState.recordedAt)).limit(1);
+    await db.insert(tensionState).values({ level: tension.level, score: tension.score, headline: tension.headline });
+    if (previousState && previousState.level !== tension.level) {
+      const EMOJI: Record<string, string> = { baixa: "🟢", média: "🟡", alta: "🔴" };
+      await sendTelegramMessage(
+        `${EMOJI[tension.level] ?? "⚠️"} <b>Radar Macro — virada de régime</b>\n` +
+        `${previousState.level.toUpperCase()} → ${tension.level.toUpperCase()} (score: ${tension.score})\n` +
+        `${tension.headline}`
+      );
+    }
 
     let telegramSent = false;
     try {

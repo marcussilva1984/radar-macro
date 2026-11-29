@@ -1,4 +1,4 @@
-import { getCorrelationShifts } from "@/lib/correlations";
+import { getCorrelationShifts, getCorrelationBreakHistory } from "@/lib/correlations";
 import { FLOW_SYMBOLS } from "@/lib/sources/flowSymbols";
 
 export const dynamic = "force-dynamic";
@@ -50,9 +50,10 @@ function buildIdeaText(a: string, b: string, corr7d: number | null, corr30d: num
 
 export default async function CorrelacoesPage() {
   let shifts: Awaited<ReturnType<typeof getCorrelationShifts>> = [];
+  let history: Awaited<ReturnType<typeof getCorrelationBreakHistory>> = [];
   let error: string | null = null;
   try {
-    shifts = await getCorrelationShifts();
+    [shifts, history] = await Promise.all([getCorrelationShifts(), getCorrelationBreakHistory()]);
   } catch (e) {
     error = (e as Error).message;
   }
@@ -121,6 +122,38 @@ export default async function CorrelacoesPage() {
             </p>
           )}
         </ul>
+      )}
+
+      {history.length > 0 && (
+        <div className="mt-12">
+          <h2 className="text-lg font-medium text-black dark:text-zinc-50">Histórico de quebras por semana</h2>
+          <p className="mt-1 text-xs text-zinc-500">Top-5 pares com maior quebra salvo toda sexta.</p>
+          <div className="mt-4 space-y-6">
+            {history.map((week) => (
+              <div key={week.weekStart.toISOString()}>
+                <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-400">
+                  Semana de {week.weekStart.toLocaleDateString("pt-BR")}
+                </h3>
+                <table className="w-full text-sm">
+                  <tbody>
+                    {week.breaks.map((b, i) => (
+                      <tr key={i} className="border-b border-zinc-100 dark:border-zinc-800">
+                        <td className="py-1.5 pr-4 font-medium text-zinc-800 dark:text-zinc-200">
+                          {LABEL[b.pairA] ?? b.pairA} × {LABEL[b.pairB] ?? b.pairB}
+                        </td>
+                        <td className="py-1.5 pr-3 text-zinc-500">7d: {b.corr7d?.toFixed(2) ?? "—"}</td>
+                        <td className="py-1.5 pr-3 text-zinc-500">30d: {b.corr30d?.toFixed(2) ?? "—"}</td>
+                        <td className={`py-1.5 font-semibold ${(b.shift ?? 0) > 0.4 ? "text-red-600 dark:text-red-400" : (b.shift ?? 0) > 0.2 ? "text-yellow-600 dark:text-yellow-400" : "text-zinc-500"}`}>
+                          Δ {b.shift?.toFixed(2) ?? "—"}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ))}
+          </div>
+        </div>
       )}
     </div>
   );

@@ -14,6 +14,7 @@ const LINKS = [
   { href: "/fiis", label: "FIIs" },
   { href: "/renda-fixa", label: "Renda Fixa" },
   { href: "/semana", label: "Resumo da semana" },
+  { href: "/track-record", label: "Track Record" },
   { href: "/videos", label: "Vídeos" },
 ];
 

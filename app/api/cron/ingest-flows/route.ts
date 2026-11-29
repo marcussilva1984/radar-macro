@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db/client";
 import { flowSeries } from "@/lib/db/schema";
+import { eq } from "drizzle-orm";
 import { FLOW_SYMBOLS } from "@/lib/sources/flowSymbols";
 import { fetchDailyCloses } from "@/lib/sources/yahoo";
 import { FRED_INDICES, fetchFredSeries } from "@/lib/sources/fredIndices";
@@ -17,7 +18,15 @@ export async function GET(req: Request) {
 
   for (const { symbol, yahoo } of FLOW_SYMBOLS) {
     try {
-      const closes = await fetchDailyCloses(yahoo, 10);
+      // Se há menos de 60 dias de dados históricos, faz backfill de 90 dias de uma vez.
+      const oldest = await db
+        .select({ date: flowSeries.date })
+        .from(flowSeries)
+        .where(eq(flowSeries.symbol, symbol))
+        .orderBy(flowSeries.date)
+        .limit(1);
+      const daysBack = oldest.length === 0 || (Date.now() - oldest[0].date.getTime()) < 60 * 86_400_000 ? 90 : 10;
+      const closes = await fetchDailyCloses(yahoo, daysBack);
       let inserted = 0;
       for (let i = 0; i < closes.length; i++) {
         const prev = closes[i - 1];
@@ -44,7 +53,14 @@ export async function GET(req: Request) {
 
   for (const { symbol, seriesId } of FRED_INDICES) {
     try {
-      const closes = await fetchFredSeries(seriesId, 10);
+      const oldest = await db
+        .select({ date: flowSeries.date })
+        .from(flowSeries)
+        .where(eq(flowSeries.symbol, symbol))
+        .orderBy(flowSeries.date)
+        .limit(1);
+      const daysBack = oldest.length === 0 || (Date.now() - oldest[0].date.getTime()) < 60 * 86_400_000 ? 90 : 10;
+      const closes = await fetchFredSeries(seriesId, daysBack);
       let inserted = 0;
       for (let i = 0; i < closes.length; i++) {
         const prev = closes[i - 1];
