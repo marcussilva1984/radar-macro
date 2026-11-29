@@ -56,8 +56,10 @@ export async function sendVideoTelegramDigest(videos: VideoWithSubscription[]): 
   for (const level of ["forte", "médio"] as const) {
     const levelVideos = unique.filter((v) => classifyVideoImportance(v.title) === level);
     if (levelVideos.length === 0) continue;
-    lines.push(`<b>${level.toUpperCase()} (${levelVideos.length})</b>`);
-    for (const v of levelVideos) {
+    // Vídeos não seguidos primeiro — são os que você não veria de outra forma.
+    const sorted = [...levelVideos].sort((a, b) => Number(a.subscribed) - Number(b.subscribed));
+    lines.push(`<b>${level.toUpperCase()} (${sorted.length})</b>`);
+    for (const v of sorted) {
       const tag = v.subscribed ? "" : " 👀 não seguido";
       lines.push(`${EMOJI[level]} <b>${v.title}</b>${tag}\n${v.channelTitle} — https://www.youtube.com/watch?v=${v.videoId}`);
     }

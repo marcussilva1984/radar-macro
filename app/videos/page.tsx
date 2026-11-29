@@ -1,4 +1,4 @@
-import { getRecentVideos } from "@/lib/videos";
+import { getRecentVideos, classifyTheme } from "@/lib/videos";
 import { isYoutubeConnected } from "@/lib/sources/googleAuth";
 import type { Conviction } from "@/lib/forex";
 
@@ -16,10 +16,40 @@ const CONVICTION_BORDER: Record<Conviction, string> = {
   fraco: "border-zinc-200 dark:border-zinc-800",
 };
 
+type VideoItem = { videoId: string; channelTitle: string; title: string; publishedAt: Date; conviction: Conviction; subscribed?: boolean };
+
+function VideoGroup({ videos }: { videos: VideoItem[] }) {
+  if (videos.length === 0) return <p className="mt-3 text-sm text-zinc-500">Nenhum vídeo nos últimos 7 dias.</p>;
+
+  // Agrupa por tema
+  const byTheme = new Map<string, VideoItem[]>();
+  for (const v of videos) {
+    const theme = classifyTheme(v.title);
+    if (!byTheme.has(theme)) byTheme.set(theme, []);
+    byTheme.get(theme)!.push(v);
+  }
+  // Ordem: Forte primeiro, depois Médio, depois Fraco dentro de cada grupo
+  const ORDER: Record<Conviction, number> = { forte: 0, médio: 1, fraco: 2 };
+  const themes = [...byTheme.entries()].sort(([, a], [, b]) => ORDER[a[0].conviction] - ORDER[b[0].conviction]);
+
+  return (
+    <div className="mt-3 space-y-6">
+      {themes.map(([theme, items]) => (
+        <div key={theme}>
+          <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-400 dark:text-zinc-500">{theme}</h3>
+          <ul className="space-y-2">
+            {items.map((v) => <VideoRow key={v.videoId} v={v} />)}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function VideoRow({
   v,
 }: {
-  v: { videoId: string; channelTitle: string; title: string; publishedAt: Date; conviction: Conviction };
+  v: VideoItem;
 }) {
   return (
     <li
@@ -90,29 +120,17 @@ export default async function VideosPage() {
 
       {!error && (
         <>
+          {/* Descobertos primeiro — são os que você não veria de outra forma */}
           <h2 className="mt-8 text-lg font-medium text-black dark:text-zinc-50">
-            Canais que você segue
+            👀 Relevante, mas você não segue
           </h2>
-          <ul className="mt-3 space-y-2">
-            {followed.map((v) => (
-              <VideoRow key={v.videoId} v={v} />
-            ))}
-            {followed.length === 0 && (
-              <p className="text-sm text-zinc-500">Nenhum vídeo novo nos últimos 7 dias.</p>
-            )}
-          </ul>
+          <p className="mt-1 text-xs text-zinc-500">Canais fora da sua lista — o diferencial real do Radar.</p>
+          <VideoGroup videos={discovered} />
 
           <h2 className="mt-10 text-lg font-medium text-black dark:text-zinc-50">
-            Alerta: relevante, mas você não segue
+            Canais que você segue
           </h2>
-          <ul className="mt-3 space-y-2">
-            {discovered.map((v) => (
-              <VideoRow key={v.videoId} v={v} />
-            ))}
-            {discovered.length === 0 && (
-              <p className="text-sm text-zinc-500">Nenhum vídeo encontrado nos últimos 7 dias.</p>
-            )}
-          </ul>
+          <VideoGroup videos={followed} />
         </>
       )}
     </div>
