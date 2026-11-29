@@ -24,6 +24,26 @@ export const SEED_CRYPTO_CHANNELS: { channelId: string; label: string }[] = [
   { channelId: "UClgJyzwGs-GyaNxUHcLZrkg", label: "InvestAnswers" },
 ];
 
+// Canais americanos de macro/forex/geopolítica — ingeridos via RSS igual ao SEED_CRYPTO_CHANNELS.
+// MacroVoices: podcast semanal de Erik Townsend com gestores de hedge fund (macro, petróleo, juros).
+// Wealthion: macro global, Fed, ouro, entrevistas com analistas institucionais.
+// George Gammon: macro, Fed, dólar, inflação, sistema monetário.
+// Eurodollar University: Jeff Snider — eurodólares, liquidez global, Fed (análise profunda).
+// Rebel Capitalist: macro/ouro/cripto, ligado ao George Gammon.
+// Real Vision: macro/forex/cripto nível institucional, entrevistas com gestores.
+// ForexSignals TV: forex puro, análise técnica, swing trade.
+// Adam Khoo: forex + ações, análise técnica.
+export const SEED_MACRO_CHANNELS: { channelId: string; label: string }[] = [
+  { channelId: "UCICRehoZjq3ZtAWgRJX118A", label: "MacroVoices" },
+  { channelId: "UCKMeK-HGHfUFFArZ91rzv5A", label: "Wealthion" },
+  { channelId: "UCpvyOqtEc86X8w8_Se0t4-w", label: "George Gammon" },
+  { channelId: "UCrXNkk4IESnqU-8GMad2vyA", label: "Eurodollar University" },
+  { channelId: "UCztm_6v-JebrX2hP2ylu92g", label: "Rebel Capitalist" },
+  { channelId: "UCwSVtQvURxiyn1CQeyoExZg", label: "Real Vision" },
+  { channelId: "UCYBI0zHsYhXPvVWThQOXkGA", label: "ForexSignals TV" },
+  { channelId: "UCK-aOjEvZNJl3HINja0gAiQ", label: "Adam Khoo" },
+];
+
 // Canais brasileiros que você realmente quer ver, mesmo focando em conteúdo internacional —
 // esses passam direto, sem aplicar o filtro de exclusão de política doméstica. Ajuste os
 // termos conforme o nome exato do canal no YouTube (casamento por substring, case-insensitive).
