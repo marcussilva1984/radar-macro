@@ -63,6 +63,26 @@ export const SEED_BR_CHANNELS: { channelId: string; label: string }[] = [
   { channelId: "UCNM3TPS5ILT9YnsMcYx5KEA", label: "Luiz Fernando Roxo" },
   { channelId: "UCSPa3sI1P10trWQEHA_EUaA", label: "Investidor Mão de Vaca" },
   { channelId: "UCU_UT4dJbSSPfTK52Yz9Agw", label: "Thiago Barboza" },
+  // FIIs especializados
+  { channelId: "UCJrNLh4EXrJQlBEfE4HG2UA", label: "Analisando FIIs" },
+  { channelId: "UC0fUu-phk5EYdaKJ4HTi6Kw", label: "FII em Foco" },
+  { channelId: "UC59U-AjDIAYlA755AtdDJdw", label: "Bruno Chimarelli" },
+  { channelId: "UCzLAzI6Q-0WX2IbKfLmtZUw", label: "Geração Dividendos" },
+  { channelId: "UCABPN8ocVyexth-hCTfqRLw", label: "Vai Pelos Fundos" },
+  { channelId: "UCyCVyK9P8CupBh0aXYh1PDg", label: "Adan Paulo" },
+  { channelId: "UCyzUh6lXptccY-sRhJ4VRNg", label: "Fica Esperto" },
+  { channelId: "UCuKiC7iQcgLAscdEHzwzDRQ", label: "Bruno Hermones" },
+  { channelId: "UCnBNoed6NaPlpL8blj1yy8Q", label: "Clube do Valor" },
+  { channelId: "UCteJrv6W7MWB5SoRvfjF36Q", label: "Mestre da Riqueza" },
+  { channelId: "UCWYEpgRONhtTCJ85lrsxANQ", label: "Aposentando com FIIs" },
+  { channelId: "UC16UG9BIf6OIjxp9xaeK16Q", label: "Economia e Investimentos" },
+  { channelId: "UCvrVox67V9C1y819CWv5tJw", label: "Pingou Dividendos" },
+  { channelId: "UCltDRGE32M6O1KmLVc99BXg", label: "Jornal do Investidor" },
+  { channelId: "UCuAROhd1Aeho0sB68NmLFjQ", label: "Em Busca dos Dividendos" },
+  { channelId: "UCOn6-uNuXeXJqmbywtfBgdQ", label: "Liberdade é Logo Ali" },
+  { channelId: "UCEKwGLsLHb2rGwQlq0Gamuw", label: "Mirai Investing" },
+  { channelId: "UCgTE8szqCEtlOZ-eYJNcxvg", label: "Terra Investimentos" },
+  { channelId: "UCrNAsL_-ZJIJYZOHnIAMHow", label: "Tio Fii" },
 ];
 
 // Filtro de relevância para canais de ações/FIIs brasileiros.
