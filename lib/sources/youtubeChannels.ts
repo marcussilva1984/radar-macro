@@ -44,6 +44,35 @@ export const SEED_MACRO_CHANNELS: { channelId: string; label: string }[] = [
   { channelId: "UCK-aOjEvZNJl3HINja0gAiQ", label: "Adam Khoo" },
 ];
 
+// Canais brasileiros de ações B3 e FIIs — ingeridos via RSS igual ao SEED_CRYPTO_CHANNELS.
+// Cobertura: análise de ações, fundos imobiliários, dividendos, mercado B3.
+export const SEED_BR_CHANNELS: { channelId: string; label: string }[] = [
+  { channelId: "UCM3vJxmuJJkk1r0yzFI9eZg", label: "Investidor Sardinha" },
+  { channelId: "UCJIcpGAVfGIVgHSQ6oCcrXg", label: "Canal do Holder" },
+  { channelId: "UCT4nDeU5pv1XIGySbSK-GgA", label: "O Primo Rico" },
+  { channelId: "UCxm0tptjIc76-i26EKQ9NpA", label: "InfoMoney" },
+  { channelId: "UCu79AeVqrq42vmSIp1OHyfA", label: "Empiricus" },
+  { channelId: "UCYSOMA4Yx1CJvrdI8epLfnA", label: "Genial Investimentos" },
+  { channelId: "UC7Nnkn76ijG-vM4mfhp4Cjw", label: "Levante Investimentos" },
+  { channelId: "UCuP3yzTmY6AWjIljW0GPuPg", label: "Kinea Investimentos" },
+  { channelId: "UCcLvYJo2ke6Ckx4CqsEXyRQ", label: "Dicionário do Investidor" },
+  { channelId: "UClmrZELCfAbZNzpl6rAT0gw", label: "Lucas FII" },
+  { channelId: "UCSsKTsZ2svvg4FSujTw2oYQ", label: "asvid" },
+  { channelId: "UCsra3f6ogpXhIZbSUe2OoaA", label: "Bastter" },
+  { channelId: "UC_QtOskoVAUAJyWEi4wsJQg", label: "Pepa Silveira" },
+  { channelId: "UCNM3TPS5ILT9YnsMcYx5KEA", label: "Luiz Fernando Roxo" },
+  { channelId: "UCSPa3sI1P10trWQEHA_EUaA", label: "Investidor Mão de Vaca" },
+  { channelId: "UCU_UT4dJbSSPfTK52Yz9Agw", label: "Thiago Barboza" },
+];
+
+// Filtro de relevância para canais de ações/FIIs brasileiros.
+// Mais amplo que isRelevantTitle — captura termos do mercado local.
+export function isRelevantBrInvestTitle(title: string): boolean {
+  const lower = title.toLowerCase();
+  if (/\b(#shorts|shorts)\b/i.test(lower)) return false;
+  return /\b(fii|fiis|fundo imobili|ifix|dividendo|dividendos|acao|ações|acoes|b3|ibovespa|ibov|small cap|micro cap|cotacao|cotações|rendimento|vacancia|vacância|cri\b|cra\b|lci\b|lca\b|resultado|balanço|balanco|lucro|prejuízo|prejuizo|alta|queda|desempenho|análise|analise|carteira|posição|alocacao|ticker|ativo|papel|empresa|comprar|vender|compra|venda|vale\b|petrobras|itau|bradesco|ambev|wege|magalu|b3sa|cemig|energisa|eletrobras|sabesp|copel)\b/i.test(lower);
+}
+
 // Canais brasileiros que você realmente quer ver, mesmo focando em conteúdo internacional —
 // esses passam direto, sem aplicar o filtro de exclusão de política doméstica. Ajuste os
 // termos conforme o nome exato do canal no YouTube (casamento por substring, case-insensitive).

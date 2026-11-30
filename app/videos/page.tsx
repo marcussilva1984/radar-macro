@@ -1,4 +1,4 @@
-import { getRecentVideos, classifyTheme } from "@/lib/videos";
+import { getRecentVideos, getRecentBrVideos, classifyTheme } from "@/lib/videos";
 import { isYoutubeConnected } from "@/lib/sources/googleAuth";
 import type { Conviction } from "@/lib/forex";
 
@@ -80,12 +80,14 @@ function VideoRow({
 export default async function VideosPage() {
   let followed: Awaited<ReturnType<typeof getRecentVideos>>["followed"] = [];
   let discovered: Awaited<ReturnType<typeof getRecentVideos>>["discovered"] = [];
+  let acoes: Awaited<ReturnType<typeof getRecentBrVideos>>["acoes"] = [];
+  let fiis: Awaited<ReturnType<typeof getRecentBrVideos>>["fiis"] = [];
   let error: string | null = null;
   let connected = false;
 
   try {
     connected = await isYoutubeConnected();
-    ({ followed, discovered } = await getRecentVideos());
+    [{ followed, discovered }, { acoes, fiis }] = await Promise.all([getRecentVideos(), getRecentBrVideos()]);
   } catch (e) {
     error = (e as Error).message;
   }
@@ -126,6 +128,18 @@ export default async function VideosPage() {
           </h2>
           <p className="mt-1 text-xs text-zinc-500">Canais fora da sua lista — o diferencial real do Radar.</p>
           <VideoGroup videos={discovered} />
+
+          <h2 className="mt-10 text-lg font-medium text-black dark:text-zinc-50">
+            📈 Ações B3
+          </h2>
+          <p className="mt-1 text-xs text-zinc-500">Canais brasileiros de análise de ações, dividendos e mercado B3.</p>
+          <VideoGroup videos={acoes} />
+
+          <h2 className="mt-10 text-lg font-medium text-black dark:text-zinc-50">
+            🏢 FIIs
+          </h2>
+          <p className="mt-1 text-xs text-zinc-500">Fundos imobiliários — rendimentos, vacância, análise de portfólio.</p>
+          <VideoGroup videos={fiis} />
 
           <h2 className="mt-10 text-lg font-medium text-black dark:text-zinc-50">
             Canais que você segue
