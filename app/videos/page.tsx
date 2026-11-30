@@ -1,4 +1,4 @@
-import { getRecentVideos, getRecentBrVideos, classifyTheme } from "@/lib/videos";
+import { getRecentVideos, getRecentBrVideos, getRecentBrCryptoVideos, classifyTheme } from "@/lib/videos";
 import { isYoutubeConnected } from "@/lib/sources/googleAuth";
 import type { Conviction } from "@/lib/forex";
 
@@ -82,12 +82,13 @@ export default async function VideosPage() {
   let discovered: Awaited<ReturnType<typeof getRecentVideos>>["discovered"] = [];
   let acoes: Awaited<ReturnType<typeof getRecentBrVideos>>["acoes"] = [];
   let fiis: Awaited<ReturnType<typeof getRecentBrVideos>>["fiis"] = [];
+  let brCripto: Awaited<ReturnType<typeof getRecentBrCryptoVideos>> = [];
   let error: string | null = null;
   let connected = false;
 
   try {
     connected = await isYoutubeConnected();
-    [{ followed, discovered }, { acoes, fiis }] = await Promise.all([getRecentVideos(), getRecentBrVideos()]);
+    [{ followed, discovered }, { acoes, fiis }, brCripto] = await Promise.all([getRecentVideos(), getRecentBrVideos(), getRecentBrCryptoVideos()]);
   } catch (e) {
     error = (e as Error).message;
   }
@@ -128,6 +129,12 @@ export default async function VideosPage() {
           </h2>
           <p className="mt-1 text-xs text-zinc-500">Canais fora da sua lista — o diferencial real do Radar.</p>
           <VideoGroup videos={discovered} />
+
+          <h2 className="mt-10 text-lg font-medium text-black dark:text-zinc-50">
+            🇧🇷 Cripto BR
+          </h2>
+          <p className="mt-1 text-xs text-zinc-500">Canais brasileiros de cripto — altas, quedas, análise de Bitcoin e altcoins.</p>
+          <VideoGroup videos={brCripto} />
 
           <h2 className="mt-10 text-lg font-medium text-black dark:text-zinc-50">
             📈 Ações B3

@@ -108,6 +108,31 @@ export const SEED_BR_CHANNELS: { channelId: string; label: string }[] = [
   { channelId: "UCHvDClVo5g-XxjvSELDHcpA", label: "Clube dos Dividendos" },
 ];
 
+// Canais brasileiros de cripto — ingeridos via RSS igual ao SEED_BR_CHANNELS.
+export const SEED_BR_CRYPTO_CHANNELS: { channelId: string; label: string }[] = [
+  { channelId: "UCkuQgEkF6nq26tcFKgCtgpg", label: "João Hazim" },
+  { channelId: "UCT50TWqh-Z5eo6DKJSabOMA", label: "BitNada" },
+  { channelId: "UCCbpFaIRJkltWCbiFNiv2Bw", label: "Level Cripto" },
+  { channelId: "UC9G2lhm0YV8qmHUAtnLcksg", label: "Dr. Cripto" },
+  { channelId: "UCh_m7yu_7JnZkXUNPjfijng", label: "Coleta Cripto" },
+  { channelId: "UCIF9ipDvy6YUvrToFQPhTTg", label: "Marcelo Paz" },
+  { channelId: "UC-WgYn57Gm8g1YqmHHzgZdQ", label: "Matico" },
+  { channelId: "UCAO7USOM64leaPZ98X3zbYA", label: "Augusto Backs" },
+  { channelId: "UCssZ3vzEoC74ivU2LAJ-SjQ", label: "Academia Cripto" },
+  { channelId: "UCcATtc00Y_v6pxzw5NylPUg", label: "Universidade Cripto" },
+  { channelId: "UCsG6oaU2LdOD9SvwGWA_Dvw", label: "Investidor Sardinha Cripto" },
+  { channelId: "UC5jJX_GHQ9NjVfwS3AeJ4Yg", label: "Crypto Sincero" },
+  { channelId: "UC8dE5MelqlaiLzEMDlRYkDQ", label: "Modular Crypto" },
+  { channelId: "UC_mcI6nIlx5bp8QYJuxo7Rw", label: "Casta Crypto" },
+];
+
+// Filtro de relevância para canais de cripto brasileiros.
+export function isRelevantBrCryptoTitle(title: string): boolean {
+  const lower = title.toLowerCase();
+  if (/\b(#shorts|shorts)\b/i.test(lower)) return false;
+  return /\b(bitcoin|btc|ethereum|eth|cripto|crypto|altcoin|altcoins|web3|defi|nft|blockchain|binance|solana|xrp|ripple|cardano|avalanche|polygon|matic|rally|pump|dump|alta|queda|rompimento|suporte|resistencia|resistência|análise|analise|carteira|posição|alocacao|ticker|comprar|vender|compra|venda|bull|bear|halving|dominancia|dominância|liquidação|liquidacao|shorts|longs|on.chain|on chain|metaverso|token|wallet|exchange|dex|cex)\b/i.test(lower);
+}
+
 // Filtro de relevância para canais de ações/FIIs brasileiros.
 // Mais amplo que isRelevantTitle — captura termos do mercado local.
 export function isRelevantBrInvestTitle(title: string): boolean {

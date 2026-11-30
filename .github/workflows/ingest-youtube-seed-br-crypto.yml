@@ -1,0 +1,19 @@
+name: Ingest YouTube canais brasileiros de cripto (4x/day)
+
+on:
+  schedule:
+    # RSS é grátis — roda 4x/dia em horários alternados com os outros seeds.
+    - cron: "0 10 * * *"
+    - cron: "0 15 * * *"
+    - cron: "0 20 * * *"
+    - cron: "0 0 * * *"
+  workflow_dispatch: {}
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call ingest-youtube-seed-br-crypto endpoint
+        run: |
+          curl -sf -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            "https://radar-macro.vercel.app/api/cron/ingest-youtube-seed-br-crypto"
