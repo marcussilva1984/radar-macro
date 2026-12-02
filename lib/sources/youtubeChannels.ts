@@ -42,6 +42,10 @@ export const SEED_MACRO_CHANNELS: { channelId: string; label: string }[] = [
   { channelId: "UCwSVtQvURxiyn1CQeyoExZg", label: "Real Vision" },
   { channelId: "UCYBI0zHsYhXPvVWThQOXkGA", label: "ForexSignals TV" },
   { channelId: "UCK-aOjEvZNJl3HINja0gAiQ", label: "Adam Khoo" },
+  { channelId: "UC5D18IyKtwxlSWVgEVfxBCQ", label: "DoubleLine Capital" },
+  { channelId: "UCGq-a57w-aPwyi3pW7XLiHw", label: "The Diary of a CEO" },
+  { channelId: "UCGeGBMlAvIdK9ZDeCkQDE5Q", label: "New Era Finance" },
+  { channelId: "UC6X0ttmzTAJt_2ebcqcIbYw", label: "Palisades Gold Radio" },
 ];
 
 // Canais brasileiros de ações B3 e FIIs — ingeridos via RSS igual ao SEED_CRYPTO_CHANNELS.
@@ -106,6 +110,11 @@ export const SEED_BR_CHANNELS: { channelId: string; label: string }[] = [
   { channelId: "UCud6TjkYz_ZAnIeuAvbpe9g", label: "Cleison Barreto" },
   { channelId: "UC72WcGU4HpVposjNHlP3FRg", label: "Fundamentei" },
   { channelId: "UCHvDClVo5g-XxjvSELDHcpA", label: "Clube dos Dividendos" },
+  { channelId: "UC09Gov0TNhlwftfxCYXNOyA", label: "Benjamin Cohen" },
+  { channelId: "UCMP3ETiqEPs0RMjxH57O5DQ", label: "Suno Asset" },
+  { channelId: "UC7e4HKNqVKIf_cROdO3xOHQ", label: "Finanças 101" },
+  { channelId: "UCSiWv2E5kmiT-YYsxuP0PHg", label: "Coruja Club" },
+  { channelId: "UCgZHUsIfZnqHPNg03vht7pg", label: "Rogério Menezes" },
 ];
 
 // Canais brasileiros de cripto — ingeridos via RSS igual ao SEED_BR_CHANNELS.
@@ -124,6 +133,10 @@ export const SEED_BR_CRYPTO_CHANNELS: { channelId: string; label: string }[] = [
   { channelId: "UC5jJX_GHQ9NjVfwS3AeJ4Yg", label: "Crypto Sincero" },
   { channelId: "UC8dE5MelqlaiLzEMDlRYkDQ", label: "Modular Crypto" },
   { channelId: "UC_mcI6nIlx5bp8QYJuxo7Rw", label: "Casta Crypto" },
+  { channelId: "UC3vmsV8HDQayd6VXX2tlMgQ", label: "Juan Montoni" },
+  { channelId: "UC7DEpzwFJk2BoO3YSItgwuw", label: "Orlando Crypto" },
+  { channelId: "UCHYC55glYZP1CbM5Q43cdPw", label: "Liga Crypto" },
+  { channelId: "UCflxTiJxgN7X-OW1_1zNapQ", label: "Evandro Pit" },
 ];
 
 // Filtro de relevância para canais de cripto brasileiros.
