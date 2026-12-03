@@ -15,16 +15,16 @@ type Alert = {
   createdAt: string;
 };
 
+type PriceMap = Record<string, number>;
+
 function CoinSearch({ onSelect }: { onSelect: (coin: CoinResult) => void }) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<CoinResult[]>([]);
   const [loading, setLoading] = useState(false);
-  const [selected, setSelected] = useState<CoinResult | null>(null);
   const debounce = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   function search(q: string) {
     setQuery(q);
-    setSelected(null);
     if (debounce.current) clearTimeout(debounce.current);
     if (q.length < 2) { setResults([]); return; }
     debounce.current = setTimeout(async () => {
@@ -36,7 +36,6 @@ function CoinSearch({ onSelect }: { onSelect: (coin: CoinResult) => void }) {
   }
 
   function pick(coin: CoinResult) {
-    setSelected(coin);
     setQuery(`${coin.symbol} — ${coin.name}`);
     setResults([]);
     onSelect(coin);
@@ -52,9 +51,7 @@ function CoinSearch({ onSelect }: { onSelect: (coin: CoinResult) => void }) {
         onChange={(e) => search(e.target.value)}
         className="w-full rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm text-black dark:text-zinc-100"
       />
-      {loading && (
-        <p className="absolute left-0 top-full mt-1 text-xs text-zinc-400">Buscando…</p>
-      )}
+      {loading && <p className="absolute left-0 top-full mt-1 text-xs text-zinc-400">Buscando…</p>}
       {results.length > 0 && (
         <ul className="absolute left-0 top-full z-10 mt-1 w-full rounded border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-lg">
           {results.map((c) => (
@@ -76,8 +73,15 @@ function CoinSearch({ onSelect }: { onSelect: (coin: CoinResult) => void }) {
   );
 }
 
+function fmt(n: number) {
+  if (n >= 1000) return "$" + n.toLocaleString("en-US", { maximumFractionDigits: 0 });
+  if (n >= 1) return "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+  return "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 6 });
+}
+
 export default function AlertasPage() {
   const [alerts, setAlerts] = useState<Alert[]>([]);
+  const [prices, setPrices] = useState<PriceMap>({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [selectedCoin, setSelectedCoin] = useState<CoinResult | null>(null);
@@ -88,7 +92,25 @@ export default function AlertasPage() {
   async function load() {
     setLoading(true);
     const res = await fetch("/api/alertas");
-    if (res.ok) setAlerts(await res.json());
+    if (res.ok) {
+      const data: Alert[] = await res.json();
+      setAlerts(data);
+      // busca preços dos ativos ativos
+      const activeIds = [...new Set(data.filter((a) => a.active).map((a) => a.coinId))];
+      if (activeIds.length > 0) {
+        const pr = await fetch(
+          `https://api.coingecko.com/api/v3/simple/price?ids=${activeIds.join(",")}&vs_currencies=usd`
+        );
+        if (pr.ok) {
+          const pdata = await pr.json();
+          const map: PriceMap = {};
+          for (const [id, v] of Object.entries(pdata as Record<string, { usd: number }>)) {
+            map[id] = v.usd;
+          }
+          setPrices(map);
+        }
+      }
+    }
     setLoading(false);
   }
 
@@ -136,7 +158,6 @@ export default function AlertasPage() {
       <h1 className="text-2xl font-semibold text-black dark:text-zinc-50">🔔 Alertas de Preço</h1>
       <p className="mt-1 text-sm text-zinc-500">
         Receba uma mensagem no Telegram quando o preço atingir o alvo. Checado a cada hora.
-        Busque qualquer criptomoeda — não está limitado a uma lista fixa.
       </p>
 
       {/* Formulário */}
@@ -189,26 +210,40 @@ export default function AlertasPage() {
       ) : active.length === 0 ? (
         <p className="mt-3 text-sm text-zinc-500">Nenhum alerta ativo. Crie um acima.</p>
       ) : (
-        <ul className="mt-3 space-y-2">
-          {active.map((a) => (
-            <li key={a.id} className="flex items-center justify-between rounded border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-4 py-3">
-              <div>
-                <span className="font-semibold text-black dark:text-zinc-50">{a.coinSymbol}</span>
-                <span className="ml-2 text-sm text-zinc-500">
-                  {a.direction === "above" ? "📈 acima de" : "📉 abaixo de"}{" "}
-                  <span className="font-medium text-black dark:text-zinc-100">
-                    ${a.targetPrice.toLocaleString("en-US")}
+        <ul className="mt-3 divide-y divide-zinc-100 dark:divide-zinc-800 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950">
+          {active.map((a) => {
+            const current = prices[a.coinId];
+            const hit =
+              current != null &&
+              ((a.direction === "above" && current >= a.targetPrice) ||
+                (a.direction === "below" && current <= a.targetPrice));
+            return (
+              <li key={a.id} className="flex items-center justify-between px-4 py-3 gap-4">
+                <div className="flex items-center gap-3 min-w-0">
+                  <span className="w-16 font-semibold text-black dark:text-zinc-50 shrink-0">{a.coinSymbol}</span>
+                  <span className="text-zinc-400 text-xs shrink-0">
+                    {a.direction === "above" ? "📈 acima de" : "📉 abaixo de"}
                   </span>
-                </span>
-              </div>
-              <button
-                onClick={() => handleDelete(a.id)}
-                className="text-xs text-red-500 hover:text-red-700 ml-4 shrink-0"
-              >
-                remover
-              </button>
-            </li>
-          ))}
+                  <span className="font-medium text-black dark:text-zinc-100 shrink-0">
+                    {fmt(a.targetPrice)}
+                  </span>
+                </div>
+                <div className="flex items-center gap-3 shrink-0">
+                  {current != null && (
+                    <span className={`text-sm font-medium ${hit ? "text-green-500" : "text-zinc-400"}`}>
+                      atual: {fmt(current)}
+                    </span>
+                  )}
+                  <button
+                    onClick={() => handleDelete(a.id)}
+                    className="text-xs text-red-500 hover:text-red-700"
+                  >
+                    ✕
+                  </button>
+                </div>
+              </li>
+            );
+          })}
         </ul>
       )}
 
@@ -216,14 +251,15 @@ export default function AlertasPage() {
       {history.length > 0 && (
         <>
           <h2 className="mt-10 text-base font-medium text-zinc-400">Histórico disparado</h2>
-          <ul className="mt-3 space-y-2">
+          <ul className="mt-3 divide-y divide-zinc-100 dark:divide-zinc-900 rounded-lg border border-zinc-100 dark:border-zinc-900">
             {history.map((a) => (
-              <li key={a.id} className="flex items-center justify-between rounded border border-zinc-100 dark:border-zinc-900 px-4 py-3 opacity-60">
-                <div>
-                  <span className="font-semibold text-zinc-500">{a.coinSymbol}</span>
-                  <span className="ml-2 text-sm text-zinc-400">
-                    {a.direction === "above" ? "acima de" : "abaixo de"} ${a.targetPrice.toLocaleString("en-US")}
+              <li key={a.id} className="flex items-center justify-between px-4 py-3 opacity-50 gap-4">
+                <div className="flex items-center gap-3">
+                  <span className="w-16 font-semibold text-zinc-500">{a.coinSymbol}</span>
+                  <span className="text-zinc-400 text-xs">
+                    {a.direction === "above" ? "acima de" : "abaixo de"}
                   </span>
+                  <span className="text-zinc-500">{fmt(a.targetPrice)}</span>
                 </div>
                 <span className="text-xs text-zinc-400">
                   {a.triggeredAt ? new Date(a.triggeredAt).toLocaleString("pt-BR") : ""}
