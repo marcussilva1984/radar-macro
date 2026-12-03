@@ -137,6 +137,8 @@ export const SEED_BR_CRYPTO_CHANNELS: { channelId: string; label: string }[] = [
   { channelId: "UC7DEpzwFJk2BoO3YSItgwuw", label: "Orlando Crypto" },
   { channelId: "UCHYC55glYZP1CbM5Q43cdPw", label: "Liga Crypto" },
   { channelId: "UCflxTiJxgN7X-OW1_1zNapQ", label: "Evandro Pit" },
+  { channelId: "UCOLt2IK6hvvawt8AtLZ-5gw", label: "Ric Ravache - Francês Investe" },
+  { channelId: "UC8tHT_yp3bpp87o8ckAr2VQ", label: "Calma Urgente" },
 ];
 
 // Filtro de relevância para canais de cripto brasileiros.
