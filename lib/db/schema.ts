@@ -105,13 +105,15 @@ export const priceAlerts = pgTable(
   "price_alerts",
   {
     id: serial("id").primaryKey(),
-    coinId: text("coin_id").notNull(),       // id CoinGecko, ex: 'bitcoin', 'ethereum'
-    coinSymbol: text("coin_symbol").notNull(), // ex: 'BTC', 'ETH'
+    symbol: text("symbol").notNull(),         // ex: 'BTC', 'ETH'
+    assetClass: text("asset_class").notNull().default("cripto"),
+    label: text("label").notNull(),
+    coinId: text("coin_id"),                  // id CoinGecko, ex: 'bitcoin'
+    direction: text("direction").notNull(),   // 'above' | 'below'
     targetPrice: doublePrecision("target_price").notNull(),
-    direction: text("direction").notNull(),  // 'above' | 'below'
-    active: boolean("active").notNull().default(true),
-    triggeredAt: timestamp("triggered_at", { withTimezone: true }),
-    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    active: text("active").notNull().default("true"), // stored as text "true"/"false"
+    triggeredAt: timestamp("triggered_at"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
   },
   (t) => [index("price_alerts_active_idx").on(t.active)]
 );

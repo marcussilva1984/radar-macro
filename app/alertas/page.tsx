@@ -6,11 +6,11 @@ type CoinResult = { id: string; symbol: string; name: string; thumb: string };
 
 type Alert = {
   id: number;
-  coinId: string;
-  coinSymbol: string;
+  symbol: string;
+  coinId: string | null;
   targetPrice: number;
   direction: "above" | "below";
-  active: boolean;
+  active: string; // "true" | "false"
   triggeredAt: string | null;
   createdAt: string;
 };
@@ -96,7 +96,7 @@ export default function AlertasPage() {
       const data: Alert[] = await res.json();
       setAlerts(data);
       // busca preços dos ativos ativos
-      const activeIds = [...new Set(data.filter((a) => a.active).map((a) => a.coinId))];
+      const activeIds = [...new Set(data.filter((a) => a.active === "true").map((a) => a.coinId).filter(Boolean))];
       if (activeIds.length > 0) {
         const pr = await fetch(
           `https://api.coingecko.com/api/v3/simple/price?ids=${activeIds.join(",")}&vs_currencies=usd`
@@ -150,8 +150,8 @@ export default function AlertasPage() {
     await load();
   }
 
-  const active = alerts.filter((a) => a.active);
-  const history = alerts.filter((a) => !a.active);
+  const active = alerts.filter((a) => a.active === "true");
+  const history = alerts.filter((a) => a.active !== "true");
 
   return (
     <div className="mx-auto max-w-2xl px-6 py-12">
@@ -212,7 +212,7 @@ export default function AlertasPage() {
       ) : (
         <ul className="mt-3 divide-y divide-zinc-100 dark:divide-zinc-800 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950">
           {active.map((a) => {
-            const current = prices[a.coinId];
+            const current = a.coinId ? prices[a.coinId] : undefined;
             const hit =
               current != null &&
               ((a.direction === "above" && current >= a.targetPrice) ||
@@ -220,7 +220,7 @@ export default function AlertasPage() {
             return (
               <li key={a.id} className="flex items-center justify-between px-4 py-3 gap-4">
                 <div className="flex items-center gap-3 min-w-0">
-                  <span className="w-16 font-semibold text-black dark:text-zinc-50 shrink-0">{a.coinSymbol}</span>
+                  <span className="w-16 font-semibold text-black dark:text-zinc-50 shrink-0">{a.symbol}</span>
                   <span className="text-zinc-400 text-xs shrink-0">
                     {a.direction === "above" ? "📈 acima de" : "📉 abaixo de"}
                   </span>
@@ -255,7 +255,7 @@ export default function AlertasPage() {
             {history.map((a) => (
               <li key={a.id} className="flex items-center justify-between px-4 py-3 opacity-50 gap-4">
                 <div className="flex items-center gap-3">
-                  <span className="w-16 font-semibold text-zinc-500">{a.coinSymbol}</span>
+                  <span className="w-16 font-semibold text-zinc-500">{a.symbol}</span>
                   <span className="text-zinc-400 text-xs">
                     {a.direction === "above" ? "acima de" : "abaixo de"}
                   </span>
