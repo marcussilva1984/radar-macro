@@ -100,6 +100,22 @@ export const ideaSnapshots = pgTable(
   (t) => [index("idea_snapshots_created_at_idx").on(t.createdAt)]
 );
 
+// Alertas de preço de cripto — dispara Telegram quando o preço cruzar o alvo.
+export const priceAlerts = pgTable(
+  "price_alerts",
+  {
+    id: serial("id").primaryKey(),
+    coinId: text("coin_id").notNull(),       // id CoinGecko, ex: 'bitcoin', 'ethereum'
+    coinSymbol: text("coin_symbol").notNull(), // ex: 'BTC', 'ETH'
+    targetPrice: doublePrecision("target_price").notNull(),
+    direction: text("direction").notNull(),  // 'above' | 'below'
+    active: boolean("active").notNull().default(true),
+    triggeredAt: timestamp("triggered_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("price_alerts_active_idx").on(t.active)]
+);
+
 // Ideias de ações/FII da B3 (última rodada do cron ingest-b3 — apagada e regravada a cada run).
 export const b3Ideas = pgTable(
   "b3_ideas",

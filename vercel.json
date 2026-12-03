@@ -29,6 +29,10 @@
       "schedule": "0 23 * * *"
     },
     {
+      "path": "/api/cron/check-price-alerts",
+      "schedule": "0 * * * *"
+    },
+    {
       "path": "/api/cron/ingest-b3stocks",
       "schedule": "0 22 * * 1-5"
     }

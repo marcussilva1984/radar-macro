@@ -16,6 +16,7 @@ const LINKS = [
   { href: "/semana", label: "Resumo da semana" },
   { href: "/track-record", label: "Track Record" },
   { href: "/videos", label: "Vídeos" },
+  { href: "/alertas", label: "🔔 Alertas" },
 ];
 
 export function Nav() {
