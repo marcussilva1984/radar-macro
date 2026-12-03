@@ -1,19 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 
-const COINS = [
-  { id: "bitcoin",   symbol: "BTC",  name: "Bitcoin" },
-  { id: "ethereum",  symbol: "ETH",  name: "Ethereum" },
-  { id: "solana",    symbol: "SOL",  name: "Solana" },
-  { id: "ripple",    symbol: "XRP",  name: "XRP" },
-  { id: "binancecoin", symbol: "BNB", name: "BNB" },
-  { id: "dogecoin",  symbol: "DOGE", name: "Dogecoin" },
-  { id: "cardano",   symbol: "ADA",  name: "Cardano" },
-  { id: "chainlink", symbol: "LINK", name: "Chainlink" },
-  { id: "avalanche-2", symbol: "AVAX", name: "Avalanche" },
-  { id: "polkadot",  symbol: "DOT",  name: "Polkadot" },
-];
+type CoinResult = { id: string; symbol: string; name: string; thumb: string };
 
 type Alert = {
   id: number;
@@ -26,11 +15,74 @@ type Alert = {
   createdAt: string;
 };
 
+function CoinSearch({ onSelect }: { onSelect: (coin: CoinResult) => void }) {
+  const [query, setQuery] = useState("");
+  const [results, setResults] = useState<CoinResult[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [selected, setSelected] = useState<CoinResult | null>(null);
+  const debounce = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  function search(q: string) {
+    setQuery(q);
+    setSelected(null);
+    if (debounce.current) clearTimeout(debounce.current);
+    if (q.length < 2) { setResults([]); return; }
+    debounce.current = setTimeout(async () => {
+      setLoading(true);
+      const res = await fetch(`/api/alertas/search?q=${encodeURIComponent(q)}`);
+      if (res.ok) setResults(await res.json());
+      setLoading(false);
+    }, 350);
+  }
+
+  function pick(coin: CoinResult) {
+    setSelected(coin);
+    setQuery(`${coin.symbol} — ${coin.name}`);
+    setResults([]);
+    onSelect(coin);
+  }
+
+  return (
+    <div className="relative">
+      <label className="block text-xs text-zinc-500 mb-1">Moeda (busque qualquer cripto)</label>
+      <input
+        type="text"
+        placeholder="ex: Bitcoin, ETH, Solana…"
+        value={query}
+        onChange={(e) => search(e.target.value)}
+        className="w-full rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm text-black dark:text-zinc-100"
+      />
+      {loading && (
+        <p className="absolute left-0 top-full mt-1 text-xs text-zinc-400">Buscando…</p>
+      )}
+      {results.length > 0 && (
+        <ul className="absolute left-0 top-full z-10 mt-1 w-full rounded border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-lg">
+          {results.map((c) => (
+            <li key={c.id}>
+              <button
+                type="button"
+                onClick={() => pick(c)}
+                className="flex w-full items-center gap-2 px-3 py-2 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800 text-left"
+              >
+                {c.thumb && <img src={c.thumb} alt="" className="h-5 w-5 rounded-full" />}
+                <span className="font-medium text-black dark:text-zinc-100">{c.symbol}</span>
+                <span className="text-zinc-500">{c.name}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 export default function AlertasPage() {
   const [alerts, setAlerts] = useState<Alert[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [form, setForm] = useState({ coinId: "bitcoin", targetPrice: "", direction: "above" });
+  const [selectedCoin, setSelectedCoin] = useState<CoinResult | null>(null);
+  const [targetPrice, setTargetPrice] = useState("");
+  const [direction, setDirection] = useState("above");
   const [msg, setMsg] = useState("");
 
   async function load() {
@@ -44,23 +96,26 @@ export default function AlertasPage() {
 
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault();
-    if (!form.targetPrice) return;
+    if (!selectedCoin || !targetPrice) {
+      setMsg("Selecione uma moeda e defina o preço alvo.");
+      return;
+    }
     setSaving(true);
     setMsg("");
-    const coin = COINS.find((c) => c.id === form.coinId)!;
     const res = await fetch("/api/alertas", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        coinId: form.coinId,
-        coinSymbol: coin.symbol,
-        targetPrice: parseFloat(form.targetPrice),
-        direction: form.direction,
+        coinId: selectedCoin.id,
+        coinSymbol: selectedCoin.symbol,
+        targetPrice: parseFloat(targetPrice),
+        direction,
       }),
     });
     if (res.ok) {
       setMsg("Alerta criado!");
-      setForm((f) => ({ ...f, targetPrice: "" }));
+      setTargetPrice("");
+      setSelectedCoin(null);
       await load();
     } else {
       setMsg("Erro ao criar alerta.");
@@ -79,33 +134,25 @@ export default function AlertasPage() {
   return (
     <div className="mx-auto max-w-2xl px-6 py-12">
       <h1 className="text-2xl font-semibold text-black dark:text-zinc-50">🔔 Alertas de Preço</h1>
-      <p className="mt-1 text-sm text-zinc-500">Receba uma mensagem no Telegram quando o preço atingir o alvo. Checado a cada hora.</p>
+      <p className="mt-1 text-sm text-zinc-500">
+        Receba uma mensagem no Telegram quando o preço atingir o alvo. Checado a cada hora.
+        Busque qualquer criptomoeda — não está limitado a uma lista fixa.
+      </p>
 
       {/* Formulário */}
       <form onSubmit={handleCreate} className="mt-8 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-5 space-y-4">
         <h2 className="text-base font-medium text-black dark:text-zinc-50">Novo alerta</h2>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div>
-            <label className="block text-xs text-zinc-500 mb-1">Moeda</label>
-            <select
-              value={form.coinId}
-              onChange={(e) => setForm((f) => ({ ...f, coinId: e.target.value }))}
-              className="w-full rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm text-black dark:text-zinc-100"
-            >
-              {COINS.map((c) => (
-                <option key={c.id} value={c.id}>{c.symbol} — {c.name}</option>
-              ))}
-            </select>
-          </div>
+        <CoinSearch onSelect={setSelectedCoin} />
+        <div className="grid grid-cols-2 gap-3">
           <div>
             <label className="block text-xs text-zinc-500 mb-1">Direção</label>
             <select
-              value={form.direction}
-              onChange={(e) => setForm((f) => ({ ...f, direction: e.target.value }))}
+              value={direction}
+              onChange={(e) => setDirection(e.target.value)}
               className="w-full rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm text-black dark:text-zinc-100"
             >
-              <option value="above">Acima de</option>
-              <option value="below">Abaixo de</option>
+              <option value="above">📈 Acima de</option>
+              <option value="below">📉 Abaixo de</option>
             </select>
           </div>
           <div>
@@ -115,10 +162,9 @@ export default function AlertasPage() {
               min="0"
               step="any"
               placeholder="ex: 70000"
-              value={form.targetPrice}
-              onChange={(e) => setForm((f) => ({ ...f, targetPrice: e.target.value }))}
+              value={targetPrice}
+              onChange={(e) => setTargetPrice(e.target.value)}
               className="w-full rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm text-black dark:text-zinc-100"
-              required
             />
           </div>
         </div>
@@ -135,11 +181,13 @@ export default function AlertasPage() {
       </form>
 
       {/* Alertas ativos */}
-      <h2 className="mt-10 text-base font-medium text-black dark:text-zinc-50">Ativos ({active.length})</h2>
+      <h2 className="mt-10 text-base font-medium text-black dark:text-zinc-50">
+        Ativos ({active.length})
+      </h2>
       {loading ? (
         <p className="mt-3 text-sm text-zinc-500">Carregando…</p>
       ) : active.length === 0 ? (
-        <p className="mt-3 text-sm text-zinc-500">Nenhum alerta ativo.</p>
+        <p className="mt-3 text-sm text-zinc-500">Nenhum alerta ativo. Crie um acima.</p>
       ) : (
         <ul className="mt-3 space-y-2">
           {active.map((a) => (
@@ -147,7 +195,7 @@ export default function AlertasPage() {
               <div>
                 <span className="font-semibold text-black dark:text-zinc-50">{a.coinSymbol}</span>
                 <span className="ml-2 text-sm text-zinc-500">
-                  {a.direction === "above" ? "acima de" : "abaixo de"}{" "}
+                  {a.direction === "above" ? "📈 acima de" : "📉 abaixo de"}{" "}
                   <span className="font-medium text-black dark:text-zinc-100">
                     ${a.targetPrice.toLocaleString("en-US")}
                   </span>
@@ -155,7 +203,7 @@ export default function AlertasPage() {
               </div>
               <button
                 onClick={() => handleDelete(a.id)}
-                className="text-xs text-red-500 hover:text-red-700"
+                className="text-xs text-red-500 hover:text-red-700 ml-4 shrink-0"
               >
                 remover
               </button>
