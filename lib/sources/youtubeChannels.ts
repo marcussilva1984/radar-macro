@@ -22,6 +22,10 @@ export const SEED_CRYPTO_CHANNELS: { channelId: string; label: string }[] = [
   { channelId: "UCbLhGKVY-bJPcawebgtNfbw", label: "Altcoin Daily" },
   { channelId: "UCAl9Ld79qaZxp9JzEOwd3aA", label: "Bankless" },
   { channelId: "UClgJyzwGs-GyaNxUHcLZrkg", label: "InvestAnswers" },
+  { channelId: "UCgKc-INBkpUL0WTudvA0aVA", label: "AlexOCrypto" },
+  { channelId: "UCl2oCaw8hdR_kbqyqd2klIA", label: "Lark Davis" },
+  { channelId: "UCNHz224-6zLSFgMUju__wwQ", label: "MindPillar Markets" },
+  { channelId: "UCd6VYGFkZ3mFLPAyJwwTjMg", label: "Strategy (MicroStrategy)" },
 ];
 
 // Canais americanos de macro/forex/geopolítica — ingeridos via RSS igual ao SEED_CRYPTO_CHANNELS.
@@ -115,6 +119,7 @@ export const SEED_BR_CHANNELS: { channelId: string; label: string }[] = [
   { channelId: "UC7e4HKNqVKIf_cROdO3xOHQ", label: "Finanças 101" },
   { channelId: "UCSiWv2E5kmiT-YYsxuP0PHg", label: "Coruja Club" },
   { channelId: "UCgZHUsIfZnqHPNg03vht7pg", label: "Rogério Menezes" },
+  { channelId: "UCqJh7qQbiQ-5HPZkMu_hIqg", label: "Investidor Moderno" },
 ];
 
 // Canais brasileiros de cripto — ingeridos via RSS igual ao SEED_BR_CHANNELS.
@@ -139,6 +144,9 @@ export const SEED_BR_CRYPTO_CHANNELS: { channelId: string; label: string }[] = [
   { channelId: "UCflxTiJxgN7X-OW1_1zNapQ", label: "Evandro Pit" },
   { channelId: "UCOLt2IK6hvvawt8AtLZ-5gw", label: "Ric Ravache - Francês Investe" },
   { channelId: "UC8tHT_yp3bpp87o8ckAr2VQ", label: "Calma Urgente" },
+  { channelId: "UCb6czZiKt34s9moq-E8k-dg", label: "NoobSharks Trading Brasil" },
+  { channelId: "UC21p27AtbmO2f4LHaASOwwA", label: "Rafaela Ferrari - Cripto" },
+  { channelId: "UCdLKyHF7cd8RdQKtPcja36Q", label: "Luísa Pires" },
 ];
 
 // Filtro de relevância para canais de cripto brasileiros.
