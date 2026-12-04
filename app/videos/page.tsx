@@ -1,25 +1,25 @@
-import { getRecentVideos, getRecentBrVideos, getRecentBrCryptoVideos, classifyTheme } from "@/lib/videos";
+﻿import { getRecentVideos, getRecentBrVideos, getRecentBrCryptoVideos, classifyTheme } from "@/lib/videos";
 import { isYoutubeConnected } from "@/lib/sources/googleAuth";
 import type { Conviction } from "@/lib/forex";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
-// Mesmo esquema de cor do Forex: forte = vermelho, médio = amarelo, fraco = azul.
+// Mesmo esquema de cor do Forex: forte = vermelho, mÃ©dio = amarelo, fraco = azul.
 const CONVICTION_BADGE: Record<Conviction, string> = {
   forte: "bg-red-600 text-white",
-  médio: "bg-yellow-500 text-black",
+  mÃ©dio: "bg-yellow-500 text-black",
   fraco: "bg-blue-500 text-white",
 };
 const CONVICTION_BORDER: Record<Conviction, string> = {
   forte: "border-red-300 dark:border-red-900",
-  médio: "border-yellow-300 dark:border-yellow-900",
+  mÃ©dio: "border-yellow-300 dark:border-yellow-900",
   fraco: "border-zinc-200 dark:border-zinc-800",
 };
 
 type VideoItem = { videoId: string; channelTitle: string; title: string; publishedAt: Date; conviction: Conviction; subscribed?: boolean };
 
 function VideoGroup({ videos }: { videos: VideoItem[] }) {
-  if (videos.length === 0) return <p className="mt-3 text-sm text-zinc-500">Nenhum vídeo nos últimos 7 dias.</p>;
+  if (videos.length === 0) return <p className="mt-3 text-sm text-zinc-500">Nenhum vÃ­deo nos Ãºltimos 7 dias.</p>;
 
   // Agrupa por tema
   const byTheme = new Map<string, VideoItem[]>();
@@ -28,8 +28,8 @@ function VideoGroup({ videos }: { videos: VideoItem[] }) {
     if (!byTheme.has(theme)) byTheme.set(theme, []);
     byTheme.get(theme)!.push(v);
   }
-  // Ordem: Forte primeiro, depois Médio, depois Fraco dentro de cada grupo
-  const ORDER: Record<Conviction, number> = { forte: 0, médio: 1, fraco: 2 };
+  // Ordem: Forte primeiro, depois MÃ©dio, depois Fraco dentro de cada grupo
+  const ORDER: Record<Conviction, number> = { forte: 0, mÃ©dio: 1, fraco: 2 };
   const themes = [...byTheme.entries()].sort(([, a], [, b]) => ORDER[a[0].conviction] - ORDER[b[0].conviction]);
 
   return (
@@ -71,7 +71,7 @@ function VideoRow({
         </a>
       </div>
       <div className="mt-1 pl-[46px] text-xs text-zinc-500">
-        {v.channelTitle} · {v.publishedAt.toLocaleString("pt-BR")}
+        {v.channelTitle} Â· {v.publishedAt.toLocaleString("pt-BR")}
       </div>
     </li>
   );
@@ -95,11 +95,11 @@ export default async function VideosPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-6 py-12">
-      <h1 className="text-2xl font-semibold text-black dark:text-zinc-50">Vídeos</h1>
+      <h1 className="text-2xl font-semibold text-black dark:text-zinc-50">VÃ­deos</h1>
       <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-        Vídeos novos dos canais que você realmente segue (via login com Google) + alerta de
-        vídeos relevantes de canais que você não segue, sobre os temas do Radar Macro
-        (internacional e nacional). Ordenados por grau de importância do assunto — mesmas cores
+        VÃ­deos novos dos canais que vocÃª realmente segue (via login com Google) + alerta de
+        vÃ­deos relevantes de canais que vocÃª nÃ£o segue, sobre os temas do Radar Macro
+        (internacional e nacional). Ordenados por grau de importÃ¢ncia do assunto â€” mesmas cores
         da aba Forex.
       </p>
 
@@ -111,7 +111,7 @@ export default async function VideosPage() {
 
       {!error && !connected && (
         <div className="mt-6 rounded border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900 dark:border-blue-900 dark:bg-blue-950 dark:text-blue-200">
-          <p>YouTube ainda não conectado.</p>
+          <p>YouTube ainda nÃ£o conectado.</p>
           <a
             href="/api/auth/youtube"
             className="mt-2 inline-block rounded bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700"
@@ -123,33 +123,33 @@ export default async function VideosPage() {
 
       {!error && (
         <>
-          {/* Descobertos primeiro — são os que você não veria de outra forma */}
+          {/* Descobertos primeiro â€” sÃ£o os que vocÃª nÃ£o veria de outra forma */}
           <h2 className="mt-8 text-lg font-medium text-black dark:text-zinc-50">
-            👀 Relevante, mas você não segue
+            ðŸ‘€ Relevante, mas vocÃª nÃ£o segue
           </h2>
-          <p className="mt-1 text-xs text-zinc-500">Canais fora da sua lista — o diferencial real do Radar.</p>
+          <p className="mt-1 text-xs text-zinc-500">Canais fora da sua lista â€” o diferencial real do Radar.</p>
           <VideoGroup videos={discovered} />
 
           <h2 className="mt-10 text-lg font-medium text-black dark:text-zinc-50">
-            🇧🇷 Cripto BR
+            ðŸ‡§ðŸ‡· Cripto BR
           </h2>
-          <p className="mt-1 text-xs text-zinc-500">Canais brasileiros de cripto — altas, quedas, análise de Bitcoin e altcoins.</p>
+          <p className="mt-1 text-xs text-zinc-500">Canais brasileiros de cripto â€” altas, quedas, anÃ¡lise de Bitcoin e altcoins.</p>
           <VideoGroup videos={brCripto} />
 
           <h2 className="mt-10 text-lg font-medium text-black dark:text-zinc-50">
-            📈 Ações B3
+            ðŸ“ˆ AÃ§Ãµes B3
           </h2>
-          <p className="mt-1 text-xs text-zinc-500">Canais brasileiros de análise de ações, dividendos e mercado B3.</p>
+          <p className="mt-1 text-xs text-zinc-500">Canais brasileiros de anÃ¡lise de aÃ§Ãµes, dividendos e mercado B3.</p>
           <VideoGroup videos={acoes} />
 
           <h2 className="mt-10 text-lg font-medium text-black dark:text-zinc-50">
-            🏢 FIIs
+            ðŸ¢ FIIs
           </h2>
-          <p className="mt-1 text-xs text-zinc-500">Fundos imobiliários — rendimentos, vacância, análise de portfólio.</p>
+          <p className="mt-1 text-xs text-zinc-500">Fundos imobiliÃ¡rios â€” rendimentos, vacÃ¢ncia, anÃ¡lise de portfÃ³lio.</p>
           <VideoGroup videos={fiis} />
 
           <h2 className="mt-10 text-lg font-medium text-black dark:text-zinc-50">
-            Canais que você segue
+            Canais que vocÃª segue
           </h2>
           <VideoGroup videos={followed} />
         </>
@@ -157,3 +157,4 @@ export default async function VideosPage() {
     </div>
   );
 }
+

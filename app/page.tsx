@@ -1,4 +1,4 @@
-import { getTensionIndex } from "@/lib/tensionIndex";
+﻿import { getTensionIndex } from "@/lib/tensionIndex";
 import { getFearGreedIndex } from "@/lib/sources/fearGreed";
 import { getUpcomingUSEvents } from "@/lib/sources/economicCalendar";
 import { getImportantUSEventsThisWeek, type FFEventWithCountdown } from "@/lib/sources/forexFactory";
@@ -9,22 +9,22 @@ const IMPACT_STYLE: Record<string, string> = {
   Medium: "bg-yellow-50 text-yellow-700 dark:bg-yellow-950 dark:text-yellow-300",
 };
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 const FLOW_LABEL = Object.fromEntries(FLOW_SYMBOLS.map((s) => [s.symbol, s.label]));
 
 const TENSION_STYLE: Record<string, string> = {
   alta: "text-red-600 dark:text-red-400",
-  média: "text-yellow-600 dark:text-yellow-500",
+  mÃ©dia: "text-yellow-600 dark:text-yellow-500",
   baixa: "text-green-600 dark:text-green-400",
 };
 const TENSION_BAR: Record<string, string> = {
   alta: "bg-red-500",
-  média: "bg-yellow-500",
+  mÃ©dia: "bg-yellow-500",
   baixa: "bg-green-500",
 };
 
-// Cor por faixa do índice de medo/ganância (0-100): vermelho = medo extremo, verde = ganância extrema.
+// Cor por faixa do Ã­ndice de medo/ganÃ¢ncia (0-100): vermelho = medo extremo, verde = ganÃ¢ncia extrema.
 function fearGreedColor(value: number): string {
   if (value <= 24) return "text-red-600 dark:text-red-400";
   if (value <= 44) return "text-orange-500 dark:text-orange-400";
@@ -50,8 +50,8 @@ const FEAR_GREED_LABEL: Record<string, string> = {
   "Extreme Fear": "Medo extremo",
   Fear: "Medo",
   Neutral: "Neutro",
-  Greed: "Ganância",
-  "Extreme Greed": "Ganância extrema",
+  Greed: "GanÃ¢ncia",
+  "Extreme Greed": "GanÃ¢ncia extrema",
 };
 
 function StatTile({
@@ -121,18 +121,18 @@ export default async function Home() {
     <div className="min-h-screen bg-zinc-50 dark:bg-black">
       <main className="mx-auto max-w-3xl px-6 py-12">
         <h1 className="flex items-center gap-2 text-2xl font-semibold text-black dark:text-zinc-50">
-          <span className="text-3xl">📡</span> Radar Semanal
+          <span className="text-3xl">ðŸ“¡</span> Radar Semanal
         </h1>
         <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-          Foco: EUA (Fed, política, comércio), macroeconomia, geopolítica, criptoativos e bancos
-          centrais — leitura de fluxo e narrativa, não notícia crua (isso já tem no Terminal de
+          Foco: EUA (Fed, polÃ­tica, comÃ©rcio), macroeconomia, geopolÃ­tica, criptoativos e bancos
+          centrais â€” leitura de fluxo e narrativa, nÃ£o notÃ­cia crua (isso jÃ¡ tem no Terminal de
           Mercado).
         </p>
 
         {error && (
           <div className="mt-8 rounded border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200">
             Configure <code>DATABASE_URL</code> em <code>.env.local</code> e rode os crons de
-            ingestão para ver dados aqui. ({error})
+            ingestÃ£o para ver dados aqui. ({error})
           </div>
         )}
 
@@ -140,7 +140,7 @@ export default async function Home() {
           <div className="mt-4 rounded-lg border-l-4 border-purple-500 bg-white p-4 shadow-sm dark:bg-zinc-950">
             <div className="flex items-center justify-between">
               <p className="text-xs font-medium text-purple-600 dark:text-purple-400">
-                ⚡ Índice de Tensão do Radar
+                âš¡ Ãndice de TensÃ£o do Radar
               </p>
               <span className={`text-2xl font-bold ${TENSION_STYLE[tension.level]}`}>
                 {tension.score}
@@ -154,7 +154,7 @@ export default async function Home() {
               />
             </div>
             <p className={`mt-2 text-sm font-medium ${TENSION_STYLE[tension.level]}`}>
-              Tensão {tension.level}: {tension.headline}
+              TensÃ£o {tension.level}: {tension.headline}
             </p>
           </div>
         )}
@@ -165,7 +165,7 @@ export default async function Home() {
           >
             <div className="flex items-center justify-between">
               <p className={`text-xs font-medium ${fearGreedColor(fearGreed.value)}`}>
-                😨🤑 Medo &amp; Ganância (cripto)
+                ðŸ˜¨ðŸ¤‘ Medo &amp; GanÃ¢ncia (cripto)
               </p>
               <span className={`text-2xl font-bold ${fearGreedColor(fearGreed.value)}`}>
                 {fearGreed.value}
@@ -182,41 +182,41 @@ export default async function Home() {
               {FEAR_GREED_LABEL[fearGreed.classification] ?? fearGreed.classification}
             </p>
             <p className="mt-1 text-xs text-zinc-400">
-              Fonte: alternative.me · atualizado {fearGreed.timestamp.toLocaleDateString("pt-BR")}
+              Fonte: alternative.me Â· atualizado {fearGreed.timestamp.toLocaleDateString("pt-BR")}
             </p>
           </div>
         )}
 
         {tension && (
           <div className="mt-4">
-            <p className="mb-2 text-xs font-medium text-zinc-500">📊 Semana em números</p>
+            <p className="mb-2 text-xs font-medium text-zinc-500">ðŸ“Š Semana em nÃºmeros</p>
             <div className="grid grid-cols-2 gap-2">
               <StatTile
-                icon="🔥"
+                icon="ðŸ”¥"
                 accent="border-orange-400"
                 label="Maior movimento"
                 value={
                   tension.topFlowNode
                     ? `${tension.topFlowNode.label} ${tension.topFlowNode.weeklyChangePct >= 0 ? "+" : ""}${tension.topFlowNode.weeklyChangePct.toFixed(1)}%`
-                    : "—"
+                    : "â€”"
                 }
                 sub="no Mapa de Fluxo, na semana"
               />
               <StatTile
-                icon="🎯"
+                icon="ðŸŽ¯"
                 accent="border-red-400"
                 label="Ideias fortes"
                 value={`${tension.forteIdeasCount} de ${tension.totalIdeasCount}`}
-                sub="convicção forte no Forex"
+                sub="convicÃ§Ã£o forte no Forex"
               />
               <StatTile
-                icon="🔀"
+                icon="ðŸ”€"
                 accent="border-amber-400"
                 label="Maior quebra"
                 value={
                   tension.topCorrelationBreak
-                    ? `${FLOW_LABEL[tension.topCorrelationBreak.a]} × ${FLOW_LABEL[tension.topCorrelationBreak.b]}`
-                    : "—"
+                    ? `${FLOW_LABEL[tension.topCorrelationBreak.a]} Ã— ${FLOW_LABEL[tension.topCorrelationBreak.b]}`
+                    : "â€”"
                 }
                 sub={
                   tension.topCorrelationBreak
@@ -225,10 +225,10 @@ export default async function Home() {
                 }
               />
               <StatTile
-                icon="📅"
+                icon="ðŸ“…"
                 accent="border-blue-400"
-                label="Próximo evento"
-                value={tension.nextEvent ? `${tension.nextEvent.daysUntil}d` : "—"}
+                label="PrÃ³ximo evento"
+                value={tension.nextEvent ? `${tension.nextEvent.daysUntil}d` : "â€”"}
                 sub={tension.nextEvent?.title}
               />
             </div>
@@ -238,7 +238,7 @@ export default async function Home() {
         {usEvents.length > 0 && (
           <div className="mt-4 rounded-lg border-l-4 border-indigo-500 bg-white p-4 shadow-sm dark:bg-zinc-950">
             <p className="text-xs font-medium text-indigo-600 dark:text-indigo-400">
-              🗓️ Calendário da semana (EUA) — CPI, PPI, ADP, payroll, confiança do consumidor,
+              ðŸ—“ï¸ CalendÃ¡rio da semana (EUA) â€” CPI, PPI, ADP, payroll, confianÃ§a do consumidor,
               falas do Fed etc.
             </p>
             <ul className="mt-2 divide-y divide-zinc-100 dark:divide-zinc-800">
@@ -250,19 +250,19 @@ export default async function Home() {
                         <span
                           className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${IMPACT_STYLE[e.impact] ?? "bg-zinc-100 text-zinc-500 dark:bg-zinc-800"}`}
                         >
-                          {e.impact === "High" ? "alto" : "médio"}
+                          {e.impact === "High" ? "alto" : "mÃ©dio"}
                         </span>
                       )}
                       {e.title}
                     </span>
                     <span className="shrink-0 rounded bg-zinc-100 px-2 py-0.5 text-xs text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
-                      {e.daysUntil <= 0 ? "hoje" : e.daysUntil === 1 ? "amanhã" : `${e.daysUntil}d`}
+                      {e.daysUntil <= 0 ? "hoje" : e.daysUntil === 1 ? "amanhÃ£" : `${e.daysUntil}d`}
                     </span>
                   </div>
                   {(e.forecast || e.previous) && (
                     <p className="mt-0.5 pl-0 text-xs text-zinc-400">
-                      {e.forecast && `previsão: ${e.forecast}`}
-                      {e.forecast && e.previous && " · "}
+                      {e.forecast && `previsÃ£o: ${e.forecast}`}
+                      {e.forecast && e.previous && " Â· "}
                       {e.previous && `anterior: ${e.previous}`}
                     </p>
                   )}
@@ -270,7 +270,7 @@ export default async function Home() {
               ))}
             </ul>
             <p className="mt-2 text-[11px] text-zinc-400">
-              Fonte: {calendarSource === "forexfactory" ? "ForexFactory (feed público)" : "calendário manual (fallback)"}
+              Fonte: {calendarSource === "forexfactory" ? "ForexFactory (feed pÃºblico)" : "calendÃ¡rio manual (fallback)"}
             </p>
           </div>
         )}
@@ -278,3 +278,4 @@ export default async function Home() {
     </div>
   );
 }
+

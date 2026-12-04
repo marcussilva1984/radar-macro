@@ -1,4 +1,4 @@
-import {
+﻿import {
   getBrokerSummaries,
   getAllEntries,
   getMonthToDateStats,
@@ -21,7 +21,7 @@ import { EntryRow } from "@/app/components/EntryRow";
 import { MonthGoalPanel } from "@/app/components/MonthGoalPanel";
 import { MonthlyPnL } from "@/app/components/MonthlyPnL";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 function pctColor(v: number | null) {
   if (v === null) return "text-zinc-400";
@@ -33,14 +33,14 @@ function money(v: number, opts?: Intl.NumberFormatOptions) {
 }
 
 function PeriodCell({ p }: { p: PeriodStats | null }) {
-  if (!p) return <td className="py-2 pr-4 align-top text-zinc-400">—</td>;
+  if (!p) return <td className="py-2 pr-4 align-top text-zinc-400">â€”</td>;
   return (
     <td className={`py-2 pr-4 align-top ${pctColor(p.profit)}`}>
       <div className="font-medium">
         {money(p.profit)} ({p.profitPct.toFixed(1)}%)
       </div>
       <div className="mt-0.5 text-xs font-normal text-zinc-500">
-        {p.deposits > 0 && <span>depósito {money(p.deposits)} </span>}
+        {p.deposits > 0 && <span>depÃ³sito {money(p.deposits)} </span>}
         {p.withdrawals > 0 && <span>retirada {money(p.withdrawals)}</span>}
         {p.deposits === 0 && p.withdrawals === 0 && <span>sem aporte/saque</span>}
       </div>
@@ -49,7 +49,7 @@ function PeriodCell({ p }: { p: PeriodStats | null }) {
 }
 
 function SinceLastUpdateCell({ p }: { p: SinceLastUpdateStats | null }) {
-  if (!p) return <td className="py-2 pr-4 align-top text-zinc-400">—</td>;
+  if (!p) return <td className="py-2 pr-4 align-top text-zinc-400">â€”</td>;
   return (
     <td className={`py-2 pr-4 align-top ${pctColor(p.profit)}`}>
       <div className="font-medium">
@@ -57,8 +57,8 @@ function SinceLastUpdateCell({ p }: { p: SinceLastUpdateStats | null }) {
       </div>
       <div className="mt-0.5 text-xs font-normal text-zinc-500">
         em {p.days} dia{p.days > 1 ? "s" : ""}
-        {p.deposits > 0 && <span> · depósito {money(p.deposits)}</span>}
-        {p.withdrawals > 0 && <span> · retirada {money(p.withdrawals)}</span>}
+        {p.deposits > 0 && <span> Â· depÃ³sito {money(p.deposits)}</span>}
+        {p.withdrawals > 0 && <span> Â· retirada {money(p.withdrawals)}</span>}
       </div>
     </td>
   );
@@ -91,7 +91,7 @@ export default async function CarteiraPage({
     error = (e as Error).message;
   }
 
-  // Dicas de carry na barra lateral — se o board de Forex falhar, a Carteira continua funcionando.
+  // Dicas de carry na barra lateral â€” se o board de Forex falhar, a Carteira continua funcionando.
   const carryIdeas = await getForexBoard()
     .then((b) => buildCarryIdeas(b.signals))
     .catch(() => []);
@@ -145,7 +145,7 @@ export default async function CarteiraPage({
     const worst = withPeriod.reduce((a, b) => (b.period.profitPct < a.period.profitPct ? b : a));
     if (best.broker !== worst.broker) {
       insights.push(
-        `Melhor corretora nos últimos ${days} dia${days > 1 ? "s" : ""}: ${best.broker} (${best.period.profitPct >= 0 ? "+" : ""}${best.period.profitPct.toFixed(1)}%). Pior: ${worst.broker} (${worst.period.profitPct >= 0 ? "+" : ""}${worst.period.profitPct.toFixed(1)}%).`
+        `Melhor corretora nos Ãºltimos ${days} dia${days > 1 ? "s" : ""}: ${best.broker} (${best.period.profitPct >= 0 ? "+" : ""}${best.period.profitPct.toFixed(1)}%). Pior: ${worst.broker} (${worst.period.profitPct >= 0 ? "+" : ""}${worst.period.profitPct.toFixed(1)}%).`
       );
     }
   }
@@ -157,12 +157,12 @@ export default async function CarteiraPage({
     const goalUsd = (base * goalPct) / 100;
     const missingUsd = goalUsd - monthProgress.profit;
     insights.push(
-      `Faltam ${daysLeftInMonth} dia${daysLeftInMonth !== 1 ? "s" : ""} pro fim do mês. Você está ${diff >= 0 ? "à frente" : "atrás"} da sua meta de ${goalPct}%/mês em ${Math.abs(diff).toFixed(1)}pp.`
+      `Faltam ${daysLeftInMonth} dia${daysLeftInMonth !== 1 ? "s" : ""} pro fim do mÃªs. VocÃª estÃ¡ ${diff >= 0 ? "Ã  frente" : "atrÃ¡s"} da sua meta de ${goalPct}%/mÃªs em ${Math.abs(diff).toFixed(1)}pp.`
     );
     insights.push(
       missingUsd <= 0
-        ? `Meta do mês (${money(goalUsd)}) já batida — ${money(-missingUsd)} acima.`
-        : `Pra bater a meta do mês (${money(goalUsd)}) faltam ${money(missingUsd)}${daysLeftInMonth > 0 ? ` — cerca de ${money(missingUsd / daysLeftInMonth)} por dia até o fim do mês` : ""}.`
+        ? `Meta do mÃªs (${money(goalUsd)}) jÃ¡ batida â€” ${money(-missingUsd)} acima.`
+        : `Pra bater a meta do mÃªs (${money(goalUsd)}) faltam ${money(missingUsd)}${daysLeftInMonth > 0 ? ` â€” cerca de ${money(missingUsd / daysLeftInMonth)} por dia atÃ© o fim do mÃªs` : ""}.`
     );
   }
   const monthSummary = monthProgress
@@ -182,7 +182,7 @@ export default async function CarteiraPage({
 
   if (totalPeriod) {
     insights.push(
-      `Patrimônio total em forex: ${money(totalBalance)}, ${totalPeriod.profit >= 0 ? "lucro" : "prejuízo"} de ${money(Math.abs(totalPeriod.profit))} (${totalPeriod.profitPct >= 0 ? "+" : ""}${totalPeriod.profitPct.toFixed(1)}%) nos últimos ${days} dias.`
+      `PatrimÃ´nio total em forex: ${money(totalBalance)}, ${totalPeriod.profit >= 0 ? "lucro" : "prejuÃ­zo"} de ${money(Math.abs(totalPeriod.profit))} (${totalPeriod.profitPct >= 0 ? "+" : ""}${totalPeriod.profitPct.toFixed(1)}%) nos Ãºltimos ${days} dias.`
     );
   }
 
@@ -192,7 +192,7 @@ export default async function CarteiraPage({
       <h1 className="text-2xl font-semibold text-black dark:text-zinc-50">Carteira</h1>
       <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
         Saldo das suas corretoras de forex (preenchimento manual). Lucro descontando
-        depósitos/retiradas do período, pra não confundir aporte com ganho — em USD.
+        depÃ³sitos/retiradas do perÃ­odo, pra nÃ£o confundir aporte com ganho â€” em USD.
       </p>
 
       {error && (
@@ -206,11 +206,11 @@ export default async function CarteiraPage({
           {monthSummary && (
             <div className="mt-6 rounded-lg border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-950">
               <p className="text-xs font-medium uppercase tracking-wide text-zinc-500">
-                Resultado do mês (dia 1 a {dayOfMonth}/{daysInMonth})
+                Resultado do mÃªs (dia 1 a {dayOfMonth}/{daysInMonth})
               </p>
               <div className="mt-2 grid grid-cols-2 gap-4 sm:grid-cols-4">
                 <div>
-                  <p className="text-xs text-zinc-500">Lucro no mês</p>
+                  <p className="text-xs text-zinc-500">Lucro no mÃªs</p>
                   <p className={`text-2xl font-semibold ${pctColor(monthSummary.profit)}`}>
                     {monthSummary.profit >= 0 ? "+" : "-"}
                     {money(Math.abs(monthSummary.profit))}
@@ -242,20 +242,20 @@ export default async function CarteiraPage({
                 />
               </div>
               <p className="mt-1 text-right text-xs text-zinc-500">
-                {monthSummary.progress.toFixed(0)}% da meta · faltam {daysLeftInMonth} dia{daysLeftInMonth !== 1 ? "s" : ""}
+                {monthSummary.progress.toFixed(0)}% da meta Â· faltam {daysLeftInMonth} dia{daysLeftInMonth !== 1 ? "s" : ""}
               </p>
             </div>
           )}
 
           <div className="mt-6 rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950">
-            <p className="text-xs font-medium text-zinc-500">Novo lançamento</p>
+            <p className="text-xs font-medium text-zinc-500">Novo lanÃ§amento</p>
             <div className="mt-2">
               <BrokerBalanceForm />
             </div>
           </div>
 
           <h2 className="mt-8 text-lg font-medium text-black dark:text-zinc-50">
-            Evolução do saldo
+            EvoluÃ§Ã£o do saldo
           </h2>
           <p className="mt-1 text-xs text-zinc-500">Saldo total e por corretora ao longo do tempo.</p>
           <div className="mt-3 rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950">
@@ -279,7 +279,7 @@ export default async function CarteiraPage({
           )}
 
           <h2 className="mt-8 text-lg font-medium text-black dark:text-zinc-50">
-            Metas do mês
+            Metas do mÃªs
           </h2>
           <div className="mt-3 rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950">
             <MonthGoalPanel entries={entries} brokers={BROKERS} initialGoalPct={goalPct} />
@@ -293,11 +293,11 @@ export default async function CarteiraPage({
           </div>
 
           <h2 className="mt-8 text-lg font-medium text-black dark:text-zinc-50">
-            Lucro desde a última atualização
+            Lucro desde a Ãºltima atualizaÃ§Ã£o
           </h2>
           <p className="mt-1 text-xs text-zinc-500">
-            Calculado automaticamente entre os dois últimos lançamentos de cada corretora — não
-            importa de quantos em quantos dias você atualiza o saldo.
+            Calculado automaticamente entre os dois Ãºltimos lanÃ§amentos de cada corretora â€” nÃ£o
+            importa de quantos em quantos dias vocÃª atualiza o saldo.
           </p>
           <div className="mt-3 overflow-x-auto">
             <table className="w-full text-sm">
@@ -305,7 +305,7 @@ export default async function CarteiraPage({
                 <tr className="border-b border-zinc-200 text-left text-zinc-500 dark:border-zinc-800">
                   <th className="py-2 pr-4">Corretora</th>
                   <th className="py-2 pr-4">Saldo</th>
-                  <th className="py-2 pr-4">Lucro desde a última atualização</th>
+                  <th className="py-2 pr-4">Lucro desde a Ãºltima atualizaÃ§Ã£o</th>
                 </tr>
               </thead>
               <tbody>
@@ -315,7 +315,7 @@ export default async function CarteiraPage({
                       {s.broker}
                     </td>
                     <td className="py-2 pr-4 align-top">
-                      {s.currentBalance !== null ? money(s.currentBalance) : "—"}
+                      {s.currentBalance !== null ? money(s.currentBalance) : "â€”"}
                     </td>
                     <SinceLastUpdateCell p={s.sinceLastUpdate} />
                   </tr>
@@ -328,7 +328,7 @@ export default async function CarteiraPage({
               </tbody>
             </table>
             <p className="mt-3 text-xs text-zinc-500">
-              Só calcula quando a corretora já tem pelo menos 2 lançamentos.
+              SÃ³ calcula quando a corretora jÃ¡ tem pelo menos 2 lanÃ§amentos.
             </p>
           </div>
 
@@ -338,7 +338,7 @@ export default async function CarteiraPage({
           >
             <div>
               <label htmlFor="dias" className="block text-xs font-medium text-zinc-500">
-                Lucro dos últimos N dias (1 a 365)
+                Lucro dos Ãºltimos N dias (1 a 365)
               </label>
               <input
                 id="dias"
@@ -360,7 +360,7 @@ export default async function CarteiraPage({
               href={`?dias=${dayOfMonth}`}
               className="rounded border border-zinc-300 px-3 py-1.5 text-sm font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-900"
             >
-              Mês atual (dia 1 a hoje)
+              MÃªs atual (dia 1 a hoje)
             </a>
           </form>
 
@@ -371,7 +371,7 @@ export default async function CarteiraPage({
                   <th className="py-2 pr-4">Corretora</th>
                   <th className="py-2 pr-4">Saldo</th>
                   <th className="py-2 pr-4">
-                    Lucro {days} dia{days > 1 ? "s" : ""} (lucro % · depósito · retirada)
+                    Lucro {days} dia{days > 1 ? "s" : ""} (lucro % Â· depÃ³sito Â· retirada)
                   </th>
                   <th className="py-2">Atualizado</th>
                 </tr>
@@ -383,11 +383,11 @@ export default async function CarteiraPage({
                       {s.broker}
                     </td>
                     <td className="py-2 pr-4 align-top">
-                      {s.currentBalance !== null ? money(s.currentBalance) : "—"}
+                      {s.currentBalance !== null ? money(s.currentBalance) : "â€”"}
                     </td>
                     <PeriodCell p={s.period} />
                     <td className="py-2 align-top text-xs text-zinc-500">
-                      {s.lastEntryDate ? s.lastEntryDate.toLocaleDateString("pt-BR") : "—"}
+                      {s.lastEntryDate ? s.lastEntryDate.toLocaleDateString("pt-BR") : "â€”"}
                     </td>
                   </tr>
                 ))}
@@ -400,17 +400,17 @@ export default async function CarteiraPage({
               </tbody>
             </table>
             <p className="mt-3 text-xs text-zinc-500">
-              Só calcula quando houver um lançamento anterior à janela escolhida — com um único
-              saldo cadastrado, ainda não dá pra calcular.
+              SÃ³ calcula quando houver um lanÃ§amento anterior Ã  janela escolhida â€” com um Ãºnico
+              saldo cadastrado, ainda nÃ£o dÃ¡ pra calcular.
             </p>
           </div>
 
           <h2 className="mt-10 text-lg font-medium text-black dark:text-zinc-50">
-            Histórico de lançamentos
+            HistÃ³rico de lanÃ§amentos
           </h2>
           <p className="mt-1 text-xs text-zinc-500">
-            Cada linha é um lançamento seu — pra você ver exatamente quando fez cada depósito,
-            retirada ou atualização de saldo.
+            Cada linha Ã© um lanÃ§amento seu â€” pra vocÃª ver exatamente quando fez cada depÃ³sito,
+            retirada ou atualizaÃ§Ã£o de saldo.
           </p>
           <div className="mt-3 overflow-x-auto">
             <table className="w-full text-sm">
@@ -419,7 +419,7 @@ export default async function CarteiraPage({
                   <th className="py-2 pr-4">Data</th>
                   <th className="py-2 pr-4">Corretora</th>
                   <th className="py-2 pr-4">Saldo</th>
-                  <th className="py-2 pr-4">Depósito</th>
+                  <th className="py-2 pr-4">DepÃ³sito</th>
                   <th className="py-2 pr-4">Retirada</th>
                   <th className="py-2"></th>
                 </tr>
@@ -431,7 +431,7 @@ export default async function CarteiraPage({
                 {entries.length === 0 && (
                   <tr>
                     <td colSpan={6} className="py-4 text-center text-zinc-500">
-                      Nenhum lançamento ainda.
+                      Nenhum lanÃ§amento ainda.
                     </td>
                   </tr>
                 )}
@@ -452,3 +452,4 @@ export default async function CarteiraPage({
     </div>
   );
 }
+

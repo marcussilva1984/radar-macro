@@ -1,7 +1,7 @@
-import { getFlowMap } from "@/lib/flowMap";
+﻿import { getFlowMap } from "@/lib/flowMap";
 import { getTrackRecordStats } from "@/lib/trackRecord";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 function formatClose(label: string, value: number): string {
   const formatted = value.toLocaleString("pt-BR", { maximumFractionDigits: 2 });
@@ -26,10 +26,10 @@ export default async function FluxoPage() {
     <div className="mx-auto max-w-3xl px-6 py-12">
       <h1 className="text-2xl font-semibold text-black dark:text-zinc-50">Mapa de Fluxo</h1>
       <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-        Pra onde o dinheiro migrou na semana — moedas, ouro, prata, cobre, commodities (DBC),
-        treasuries, BTC, S&amp;P, Dólar (DXY) e Dólar Amplo (Fed) na mesma régua de comparação,
-        do que mais subiu ao que mais caiu. DXY é dominado por EUR/JPY (~72%); o Dólar Amplo usa
-        uma cesta bem maior (Fed, inclui emergentes) — compare os dois quando divergirem.
+        Pra onde o dinheiro migrou na semana â€” moedas, ouro, prata, cobre, commodities (DBC),
+        treasuries, BTC, S&amp;P, DÃ³lar (DXY) e DÃ³lar Amplo (Fed) na mesma rÃ©gua de comparaÃ§Ã£o,
+        do que mais subiu ao que mais caiu. DXY Ã© dominado por EUR/JPY (~72%); o DÃ³lar Amplo usa
+        uma cesta bem maior (Fed, inclui emergentes) â€” compare os dois quando divergirem.
       </p>
 
       {error && (
@@ -41,7 +41,7 @@ export default async function FluxoPage() {
       {!error && (
         <ul className="mt-8 space-y-2">
           {nodes.map((n) => {
-            const pct = (Math.abs(n.weeklyChangePct) / maxAbs) * 50; // até 50% da largura pra cada lado
+            const pct = (Math.abs(n.weeklyChangePct) / maxAbs) * 50; // atÃ© 50% da largura pra cada lado
             const positive = n.weeklyChangePct >= 0;
             return (
               <li key={n.label} className="flex items-center gap-3 text-sm">
@@ -82,7 +82,7 @@ export default async function FluxoPage() {
           })}
           {nodes.length === 0 && (
             <p className="text-sm text-zinc-500">
-              Sem dados suficientes ainda — rode os crons de ingestão por alguns dias.
+              Sem dados suficientes ainda â€” rode os crons de ingestÃ£o por alguns dias.
             </p>
           )}
         </ul>
@@ -108,10 +108,11 @@ export default async function FluxoPage() {
       )}
       {track && track.totalEvaluated === 0 && (
         <p className="mt-10 text-xs text-zinc-500">
-          Track record ainda sem ideias avaliadas — a primeira leva de snapshots leva ~7 dias
+          Track record ainda sem ideias avaliadas â€” a primeira leva de snapshots leva ~7 dias
           pra ter resultado (cron <code>/api/cron/track-record</code>).
         </p>
       )}
     </div>
   );
 }
+

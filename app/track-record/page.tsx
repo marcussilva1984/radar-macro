@@ -1,13 +1,13 @@
-import { getTrackRecordStats } from "@/lib/trackRecord";
+﻿import { getTrackRecordStats } from "@/lib/trackRecord";
 import { db } from "@/lib/db/client";
 import { ideaSnapshots } from "@/lib/db/schema";
 import { desc } from "drizzle-orm";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 const CONVICTION_BADGE: Record<string, string> = {
   forte: "bg-red-600 text-white",
-  médio: "bg-yellow-500 text-black",
+  mÃ©dio: "bg-yellow-500 text-black",
   fraco: "bg-blue-500 text-white",
 };
 
@@ -46,11 +46,11 @@ export default async function TrackRecordPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-6 py-12">
-      <h1 className="text-2xl font-semibold text-black dark:text-zinc-50">Track Record — Ideias Fortes</h1>
+      <h1 className="text-2xl font-semibold text-black dark:text-zinc-50">Track Record â€” Ideias Fortes</h1>
       <p className="mt-1 text-sm text-zinc-500">
-        Cada semana, o Radar salva um snapshot das ideias de Forex com sinal definido. Após 7 dias,
-        compara a direção prevista com a variação real do par — acerto ou erro. Quanto mais
-        snapshots, mais confiável o número.
+        Cada semana, o Radar salva um snapshot das ideias de Forex com sinal definido. ApÃ³s 7 dias,
+        compara a direÃ§Ã£o prevista com a variaÃ§Ã£o real do par â€” acerto ou erro. Quanto mais
+        snapshots, mais confiÃ¡vel o nÃºmero.
       </p>
 
       {error && (
@@ -73,7 +73,7 @@ export default async function TrackRecordPage() {
             <div className="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
               <div className="text-xs text-zinc-500">Taxa de acerto</div>
               <div className={`text-2xl font-bold ${hitPct === null ? "text-zinc-400" : hitPct >= 55 ? "text-green-600 dark:text-green-400" : hitPct >= 45 ? "text-yellow-600 dark:text-yellow-400" : "text-red-600 dark:text-red-400"}`}>
-                {hitPct !== null ? `${hitPct.toFixed(0)}%` : "—"}
+                {hitPct !== null ? `${hitPct.toFixed(0)}%` : "â€”"}
               </div>
               {stats.totalEvaluated > 0 && <HitBar hits={stats.hits} total={stats.totalEvaluated} />}
             </div>
@@ -87,9 +87,9 @@ export default async function TrackRecordPage() {
 
           {Object.keys(stats.byConviction).length > 0 && (
             <div className="mt-6">
-              <h2 className="text-sm font-semibold text-zinc-700 dark:text-zinc-300">Por convicção</h2>
+              <h2 className="text-sm font-semibold text-zinc-700 dark:text-zinc-300">Por convicÃ§Ã£o</h2>
               <div className="mt-2 space-y-2">
-                {(["forte", "médio", "fraco"] as const).map((c) => {
+                {(["forte", "mÃ©dio", "fraco"] as const).map((c) => {
                   const b = stats.byConviction[c];
                   if (!b) return null;
                   const pct = b.total > 0 ? (b.hits / b.total) * 100 : 0;
@@ -111,7 +111,7 @@ export default async function TrackRecordPage() {
 
           {stats.totalEvaluated === 0 && (
             <div className="mt-6 rounded border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
-              Nenhuma ideia avaliada ainda — o cron de track-record roda toda sexta e avalia snapshots com ≥7 dias.
+              Nenhuma ideia avaliada ainda â€” o cron de track-record roda toda sexta e avalia snapshots com â‰¥7 dias.
               Os primeiros resultados aparecem na segunda semana de uso.
             </div>
           )}
@@ -120,14 +120,14 @@ export default async function TrackRecordPage() {
 
       {recent.length > 0 && (
         <div className="mt-10">
-          <h2 className="text-lg font-medium text-black dark:text-zinc-50">Histórico recente</h2>
+          <h2 className="text-lg font-medium text-black dark:text-zinc-50">HistÃ³rico recente</h2>
           <div className="mt-3 overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-zinc-200 text-left text-xs text-zinc-500 dark:border-zinc-700">
                   <th className="pb-2 pr-3">Par</th>
                   <th className="pb-2 pr-3">Sinal</th>
-                  <th className="pb-2 pr-3">Convicção</th>
+                  <th className="pb-2 pr-3">ConvicÃ§Ã£o</th>
                   <th className="pb-2 pr-3">Data</th>
                   <th className="pb-2 pr-3 text-right">Var. real</th>
                   <th className="pb-2 text-right">Resultado</th>
@@ -147,12 +147,12 @@ export default async function TrackRecordPage() {
                       {r.createdAt.toLocaleDateString("pt-BR")}
                     </td>
                     <td className="py-2 pr-3 text-right">
-                      {r.actualChangePct !== null ? `${r.actualChangePct >= 0 ? "+" : ""}${r.actualChangePct.toFixed(2)}%` : "—"}
+                      {r.actualChangePct !== null ? `${r.actualChangePct >= 0 ? "+" : ""}${r.actualChangePct.toFixed(2)}%` : "â€”"}
                     </td>
                     <td className="py-2 text-right">
                       {r.outcome ? (
                         <span className={OUTCOME_STYLE[r.outcome as keyof typeof OUTCOME_STYLE]}>
-                          {r.outcome === "acerto" ? "✓ acerto" : "✗ erro"}
+                          {r.outcome === "acerto" ? "âœ“ acerto" : "âœ— erro"}
                         </span>
                       ) : (
                         <span className="text-xs text-zinc-400">aguardando</span>
@@ -164,11 +164,12 @@ export default async function TrackRecordPage() {
             </table>
           </div>
           <p className="mt-3 text-xs text-zinc-500">
-            Avaliação após 7 dias — compara a direção prevista com a variação acumulada do par.
-            Acerto = par foi na direção apontada (alta ou queda), independente da magnitude.
+            AvaliaÃ§Ã£o apÃ³s 7 dias â€” compara a direÃ§Ã£o prevista com a variaÃ§Ã£o acumulada do par.
+            Acerto = par foi na direÃ§Ã£o apontada (alta ou queda), independente da magnitude.
           </p>
         </div>
       )}
     </div>
   );
 }
+

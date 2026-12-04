@@ -1,21 +1,21 @@
-import { getCryptoBoard } from "@/lib/cryptoBoard";
+﻿import { getCryptoBoard } from "@/lib/cryptoBoard";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
-// Mesmo esquema de cores do Forex — forte = vermelho, médio = amarelo, fraco = azul.
+// Mesmo esquema de cores do Forex â€” forte = vermelho, mÃ©dio = amarelo, fraco = azul.
 const CONVICTION_STYLE: Record<string, string> = {
   forte: "border-red-300 bg-red-50 dark:border-red-900 dark:bg-red-950",
-  médio: "border-yellow-300 bg-yellow-50 dark:border-yellow-900 dark:bg-yellow-950",
+  mÃ©dio: "border-yellow-300 bg-yellow-50 dark:border-yellow-900 dark:bg-yellow-950",
   fraco: "border-blue-200 bg-blue-50 dark:border-blue-900 dark:bg-blue-950",
 };
 const CONVICTION_BADGE: Record<string, string> = {
   forte: "bg-red-600 text-white",
-  médio: "bg-yellow-500 text-black",
+  mÃ©dio: "bg-yellow-500 text-black",
   fraco: "bg-blue-500 text-white",
 };
 const CONVICTION_TEXT: Record<string, string> = {
   forte: "text-red-900 dark:text-red-200",
-  médio: "text-yellow-900 dark:text-yellow-200",
+  mÃ©dio: "text-yellow-900 dark:text-yellow-200",
   fraco: "text-blue-900 dark:text-blue-200",
 };
 
@@ -24,7 +24,7 @@ function changeColor(v: number | null) {
   return v >= 0 ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400";
 }
 function pct(v: number | null) {
-  if (v === null) return "—";
+  if (v === null) return "â€”";
   return `${v >= 0 ? "+" : ""}${v.toFixed(2)}%`;
 }
 function money(v: number) {
@@ -52,9 +52,9 @@ export default async function CriptoPage({
     <div className="mx-auto max-w-3xl px-6 py-12">
       <h1 className="text-2xl font-semibold text-black dark:text-zinc-50">Cripto</h1>
       <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-        BTC como referência de tendência, força relativa por setor, medo/ganância e a narrativa
-        mais comentada nos vídeos que você acompanha. Heurística de leitura, não recomendação de
-        entrada/saída. Atualiza a cada carregamento da página (fontes públicas, sem cache).
+        BTC como referÃªncia de tendÃªncia, forÃ§a relativa por setor, medo/ganÃ¢ncia e a narrativa
+        mais comentada nos vÃ­deos que vocÃª acompanha. HeurÃ­stica de leitura, nÃ£o recomendaÃ§Ã£o de
+        entrada/saÃ­da. Atualiza a cada carregamento da pÃ¡gina (fontes pÃºblicas, sem cache).
       </p>
 
       {error && (
@@ -89,10 +89,10 @@ export default async function CriptoPage({
             <>
               <h2 className="mt-8 text-lg font-medium text-black dark:text-zinc-50">Ideias da semana</h2>
               <p className="mt-1 text-xs text-zinc-500">
-                Convicção: <span className="font-medium text-red-600 dark:text-red-400">forte</span> ·{" "}
-                <span className="font-medium text-yellow-600 dark:text-yellow-500">médio</span> ·{" "}
+                ConvicÃ§Ã£o: <span className="font-medium text-red-600 dark:text-red-400">forte</span> Â·{" "}
+                <span className="font-medium text-yellow-600 dark:text-yellow-500">mÃ©dio</span> Â·{" "}
                 <span className="font-medium text-blue-600 dark:text-blue-400">fraco</span>. O
-                número entre parênteses é o grau de convicção bruto.
+                nÃºmero entre parÃªnteses Ã© o grau de convicÃ§Ã£o bruto.
               </p>
               <ul className="mt-3 space-y-2">
                 {board.ideas.slice(0, ideaCount).map((idea, i) => (
@@ -114,9 +114,9 @@ export default async function CriptoPage({
             <>
               <h2 className="mt-8 text-lg font-medium text-black dark:text-zinc-50">Melhores oportunidades (vs BTC)</h2>
               <p className="mt-1 text-xs text-zinc-500">
-                Força relativa de cada moeda contra o BTC (não contra USD) — isola o movimento
-                específico do ativo do movimento geral do mercado cripto. Heurística, não
-                recomendação de entrada/saída.
+                ForÃ§a relativa de cada moeda contra o BTC (nÃ£o contra USD) â€” isola o movimento
+                especÃ­fico do ativo do movimento geral do mercado cripto. HeurÃ­stica, nÃ£o
+                recomendaÃ§Ã£o de entrada/saÃ­da.
               </p>
               <ul className="mt-3 space-y-2">
                 {board.entradas.slice(0, ideaCount).map((e, i) => (
@@ -134,13 +134,13 @@ export default async function CriptoPage({
             </>
           )}
 
-          <h2 className="mt-8 text-lg font-medium text-black dark:text-zinc-50">Preços</h2>
+          <h2 className="mt-8 text-lg font-medium text-black dark:text-zinc-50">PreÃ§os</h2>
           <div className="mt-3 overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-zinc-200 text-left text-zinc-500 dark:border-zinc-800">
                   <th className="py-2 pr-4">Moeda</th>
-                  <th className="py-2 pr-4">Preço</th>
+                  <th className="py-2 pr-4">PreÃ§o</th>
                   <th className="py-2 pr-4">24h</th>
                   <th className="py-2">7d</th>
                 </tr>
@@ -158,8 +158,8 @@ export default async function CriptoPage({
             </table>
           </div>
 
-          <h2 className="mt-8 text-lg font-medium text-black dark:text-zinc-50">Força por setor (24h)</h2>
-          <p className="mt-1 text-xs text-zinc-500">Variação de market cap por categoria — mostra onde o dinheiro está entrando/saindo, não só o preço do BTC.</p>
+          <h2 className="mt-8 text-lg font-medium text-black dark:text-zinc-50">ForÃ§a por setor (24h)</h2>
+          <p className="mt-1 text-xs text-zinc-500">VariaÃ§Ã£o de market cap por categoria â€” mostra onde o dinheiro estÃ¡ entrando/saindo, nÃ£o sÃ³ o preÃ§o do BTC.</p>
           <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
             {board.categories.map((cat) => (
               <div key={cat.id} className="rounded-lg border border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-950">
@@ -171,7 +171,7 @@ export default async function CriptoPage({
 
           {board.fearGreed && (
             <>
-              <h2 className="mt-8 text-lg font-medium text-black dark:text-zinc-50">Medo &amp; Ganância</h2>
+              <h2 className="mt-8 text-lg font-medium text-black dark:text-zinc-50">Medo &amp; GanÃ¢ncia</h2>
               <div className="mt-3 rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950">
                 <p className="text-3xl font-semibold text-black dark:text-zinc-50">{board.fearGreed.value}/100</p>
                 <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{board.fearGreed.classification}</p>
@@ -181,15 +181,15 @@ export default async function CriptoPage({
 
           {board.narrative.length > 0 && (
             <>
-              <h2 className="mt-8 text-lg font-medium text-black dark:text-zinc-50">O que estão falando essa semana</h2>
+              <h2 className="mt-8 text-lg font-medium text-black dark:text-zinc-50">O que estÃ£o falando essa semana</h2>
               <p className="mt-1 text-xs text-zinc-500">
-                Frequência de temas nos títulos dos vídeos dos canais que você acompanha (últimos 7 dias).
+                FrequÃªncia de temas nos tÃ­tulos dos vÃ­deos dos canais que vocÃª acompanha (Ãºltimos 7 dias).
               </p>
               <ul className="mt-3 space-y-1">
                 {board.narrative.map((n) => (
                   <li key={n.topic} className="flex items-center justify-between rounded border border-zinc-200 bg-white px-3 py-2 text-sm dark:border-zinc-800 dark:bg-zinc-950">
                     <span className="text-black dark:text-zinc-50">{n.topic}</span>
-                    <span className="text-zinc-500">{n.count} menç{n.count > 1 ? "ões" : "ão"}</span>
+                    <span className="text-zinc-500">{n.count} menÃ§{n.count > 1 ? "Ãµes" : "Ã£o"}</span>
                   </li>
                 ))}
               </ul>
@@ -200,3 +200,4 @@ export default async function CriptoPage({
     </div>
   );
 }
+

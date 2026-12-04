@@ -1,32 +1,32 @@
-import { getForexBoard } from "@/lib/forex";
+﻿import { getForexBoard } from "@/lib/forex";
 import { POLICY_RATES_UPDATED_AT } from "@/lib/sources/policyRates";
 import { getDxyQuote, getMainFxQuotes } from "@/lib/liveQuotes";
 import Link from "next/link";
 import { buildCarryIdeas } from "@/lib/carryTrades";
 import { CarryTradesPanel } from "@/app/components/CarryTrades";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 const SIGNAL_STYLE: Record<string, string> = {
   alta: "bg-green-50 text-green-700 dark:bg-green-950 dark:text-green-300",
   queda: "bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300",
-  estabilização: "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400",
+  estabilizaÃ§Ã£o: "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400",
 };
 
-// forte = vermelho (chama mais atenção), médio = amarelo, fraco = azul/neutro.
+// forte = vermelho (chama mais atenÃ§Ã£o), mÃ©dio = amarelo, fraco = azul/neutro.
 const CONVICTION_STYLE: Record<string, string> = {
   forte: "border-red-300 bg-red-50 dark:border-red-900 dark:bg-red-950",
-  médio: "border-yellow-300 bg-yellow-50 dark:border-yellow-900 dark:bg-yellow-950",
+  mÃ©dio: "border-yellow-300 bg-yellow-50 dark:border-yellow-900 dark:bg-yellow-950",
   fraco: "border-blue-200 bg-blue-50 dark:border-blue-900 dark:bg-blue-950",
 };
 const CONVICTION_BADGE: Record<string, string> = {
   forte: "bg-red-600 text-white",
-  médio: "bg-yellow-500 text-black",
+  mÃ©dio: "bg-yellow-500 text-black",
   fraco: "bg-blue-500 text-white",
 };
 const CONVICTION_TEXT: Record<string, string> = {
   forte: "text-red-900 dark:text-red-200",
-  médio: "text-yellow-900 dark:text-yellow-200",
+  mÃ©dio: "text-yellow-900 dark:text-yellow-200",
   fraco: "text-blue-900 dark:text-blue-200",
 };
 
@@ -76,20 +76,20 @@ export default async function ForexPage({
     <div className="mx-auto max-w-3xl px-6 py-12">
       <h1 className="text-2xl font-semibold text-black dark:text-zinc-50">Forex</h1>
       <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-        Dados reais via Yahoo Finance (sem chave de API). →{" "}
+        Dados reais via Yahoo Finance (sem chave de API). â†’{" "}
         <Link href="/forex/carteira" className="text-amber-600 hover:underline dark:text-amber-400">
           Minha Carteira Forex (corretoras)
         </Link>
       </p>
       <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-        Força relativa das moedas (diário e semanal) + assimetria de triangulação + viés de carry
-        (juros atualizados manualmente em {POLICY_RATES_UPDATED_AT}). Heurística de leitura de
-        fluxo, não recomendação de entrada/saída.
+        ForÃ§a relativa das moedas (diÃ¡rio e semanal) + assimetria de triangulaÃ§Ã£o + viÃ©s de carry
+        (juros atualizados manualmente em {POLICY_RATES_UPDATED_AT}). HeurÃ­stica de leitura de
+        fluxo, nÃ£o recomendaÃ§Ã£o de entrada/saÃ­da.
       </p>
 
       {dxy && (
         <div className="mt-6 rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950">
-          <p className="text-xs text-zinc-500">Índice Dólar (DXY)</p>
+          <p className="text-xs text-zinc-500">Ãndice DÃ³lar (DXY)</p>
           <div className="mt-1 flex items-baseline gap-3">
             <span className="text-2xl font-semibold text-black dark:text-zinc-50">{dxy.price.toFixed(2)}</span>
             <span className={changeColor(dxy.changePct)}>
@@ -139,11 +139,11 @@ export default async function ForexPage({
             Ideias da semana
           </h2>
           <p className="mt-1 text-xs text-zinc-500">
-            Convicção: <span className="font-medium text-red-600 dark:text-red-400">forte</span> ·{" "}
-            <span className="font-medium text-yellow-600 dark:text-yellow-500">médio</span> ·{" "}
-            <span className="font-medium text-blue-600 dark:text-blue-400">fraco</span> — quanto
-            mais forte, mais os sinais (força, carry, assimetria, tendência) concordam entre si. O
-            número entre parênteses é o grau de convicção bruto (quanto maior, mais forte).
+            ConvicÃ§Ã£o: <span className="font-medium text-red-600 dark:text-red-400">forte</span> Â·{" "}
+            <span className="font-medium text-yellow-600 dark:text-yellow-500">mÃ©dio</span> Â·{" "}
+            <span className="font-medium text-blue-600 dark:text-blue-400">fraco</span> â€” quanto
+            mais forte, mais os sinais (forÃ§a, carry, assimetria, tendÃªncia) concordam entre si. O
+            nÃºmero entre parÃªnteses Ã© o grau de convicÃ§Ã£o bruto (quanto maior, mais forte).
           </p>
           <form method="get" className="mt-3 flex items-end gap-2">
             <div>
@@ -191,7 +191,7 @@ export default async function ForexPage({
       {!error && (
         <>
           <h2 className="mt-10 text-lg font-medium text-black dark:text-zinc-50">
-            Força relativa das moedas (hoje)
+            ForÃ§a relativa das moedas (hoje)
           </h2>
           <ul className="mt-3 space-y-2">
             {strength.map((s) => (
@@ -203,13 +203,13 @@ export default async function ForexPage({
             ))}
             {strength.length === 0 && (
               <p className="text-sm text-zinc-500">
-                Sem dados ainda — rode <code>/api/cron/ingest-forex</code>.
+                Sem dados ainda â€” rode <code>/api/cron/ingest-forex</code>.
               </p>
             )}
           </ul>
 
           <h2 className="mt-10 text-lg font-medium text-black dark:text-zinc-50">
-            Pares — sinal combinado
+            Pares â€” sinal combinado
           </h2>
           <div className="mt-3 overflow-x-auto">
             <table className="w-full text-sm">
@@ -231,18 +231,18 @@ export default async function ForexPage({
                       {s.base}/{s.quote}
                       {s.trendConsistent && (
                         <span
-                          title="Diário e semanal apontam na mesma direção"
+                          title="DiÃ¡rio e semanal apontam na mesma direÃ§Ã£o"
                           className="ml-1 text-amber-500"
                         >
-                          ★
+                          â˜…
                         </span>
                       )}
                     </td>
                     <td className={`py-2 pr-4 ${changeColor(s.changePct)}`}>
-                      {s.changePct !== null ? `${s.changePct.toFixed(2)}%` : "—"}
+                      {s.changePct !== null ? `${s.changePct.toFixed(2)}%` : "â€”"}
                     </td>
                     <td className={`py-2 pr-4 ${changeColor(s.weeklyChangePct)}`}>
-                      {s.weeklyChangePct !== null ? `${s.weeklyChangePct.toFixed(2)}%` : "—"}
+                      {s.weeklyChangePct !== null ? `${s.weeklyChangePct.toFixed(2)}%` : "â€”"}
                     </td>
                     <td className="py-2 pr-4 text-zinc-600 dark:text-zinc-400">
                       {s.carryDiff.toFixed(2)}pp
@@ -265,10 +265,10 @@ export default async function ForexPage({
                             }>/{s.rsiWeekly.toFixed(0)}</span>
                           )}
                         </span>
-                      ) : <span className="text-zinc-400">—</span>}
+                      ) : <span className="text-zinc-400">â€”</span>}
                     </td>
                     <td className="py-2 pr-4 text-zinc-600 dark:text-zinc-400">
-                      {s.asymmetry !== null ? s.asymmetry.toFixed(2) : "—"}
+                      {s.asymmetry !== null ? s.asymmetry.toFixed(2) : "â€”"}
                     </td>
                     <td className="py-2">
                       <span className={`rounded px-2 py-0.5 text-xs font-medium ${SIGNAL_STYLE[s.signal]}`}>
@@ -281,13 +281,13 @@ export default async function ForexPage({
             </table>
             {signals.length === 0 && (
               <p className="mt-4 text-sm text-zinc-500">
-                Sem dados ainda — rode <code>/api/cron/ingest-forex</code>.
+                Sem dados ainda â€” rode <code>/api/cron/ingest-forex</code>.
               </p>
             )}
           </div>
           <p className="mt-3 text-xs text-zinc-500">
-            ★ = tendência consistente (diário e semanal na mesma direção) — sinal mais forte que
-            um movimento de um dia só.
+            â˜… = tendÃªncia consistente (diÃ¡rio e semanal na mesma direÃ§Ã£o) â€” sinal mais forte que
+            um movimento de um dia sÃ³.
           </p>
         </>
       )}
@@ -295,16 +295,16 @@ export default async function ForexPage({
       {!error && entradas.length > 0 && (
         <>
           <h2 className="mt-10 text-lg font-medium text-black dark:text-zinc-50">
-            {Math.min(ideaCount, entradas.length)} entradas protegidas (pares assimétricos)
+            {Math.min(ideaCount, entradas.length)} entradas protegidas (pares assimÃ©tricos)
           </h2>
           <p className="mt-1 text-xs text-zinc-500">
-            Cada entrada usa 2 pernas que compartilham uma moeda comum em direções opostas —
+            Cada entrada usa 2 pernas que compartilham uma moeda comum em direÃ§Ãµes opostas â€”
             isso cancela o risco dessa moeda e isola uma aposta &quot;limpa&quot; nas outras
-            duas (ex: comprar EUR/USD + vender EUR/NZD protege o EUR e vira, na prática, uma
-            aposta em NZD vs USD). Direção pelo viés diário/semanal — leia o timing de entrada
-            no gráfico de 4h por conta própria (nossos dados são diários, não intradiários).
-            Usa a mesma caixinha de &quot;quantas ideias mostrar&quot; acima. Heurística, não
-            recomendação de investimento.
+            duas (ex: comprar EUR/USD + vender EUR/NZD protege o EUR e vira, na prÃ¡tica, uma
+            aposta em NZD vs USD). DireÃ§Ã£o pelo viÃ©s diÃ¡rio/semanal â€” leia o timing de entrada
+            no grÃ¡fico de 4h por conta prÃ³pria (nossos dados sÃ£o diÃ¡rios, nÃ£o intradiÃ¡rios).
+            Usa a mesma caixinha de &quot;quantas ideias mostrar&quot; acima. HeurÃ­stica, nÃ£o
+            recomendaÃ§Ã£o de investimento.
           </p>
           <ul className="mt-3 space-y-2">
             {entradas.slice(0, ideaCount).map((e, i) => (
@@ -323,15 +323,15 @@ export default async function ForexPage({
                   </p>
                   {e.trendConsistent && (
                     <span
-                      title="Viés diário e semanal concordam na moeda sintética"
+                      title="ViÃ©s diÃ¡rio e semanal concordam na moeda sintÃ©tica"
                       className="text-amber-500"
                     >
-                      ★
+                      â˜…
                     </span>
                   )}
                 </div>
                 <p className={`mt-1 text-xs opacity-70 ${CONVICTION_TEXT[e.conviction]}`}>
-                  Protege {e.hedgedCurrency} · aposta sintética: {e.syntheticView}
+                  Protege {e.hedgedCurrency} Â· aposta sintÃ©tica: {e.syntheticView}
                 </p>
                 <p className={`mt-1 opacity-90 ${CONVICTION_TEXT[e.conviction]}`}>{e.rationale}</p>
               </li>
@@ -342,3 +342,4 @@ export default async function ForexPage({
     </div>
   );
 }
+
