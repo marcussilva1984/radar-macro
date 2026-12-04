@@ -17,6 +17,7 @@ export interface CryptoIdea {
 export interface NarrativeMention {
   topic: string;
   count: number;
+  videos: { title: string; videoId: string }[];
 }
 
 const SIGNAL_THRESHOLD = 2; // pp
@@ -48,20 +49,23 @@ const NARRATIVE_TERMS: { topic: string; pattern: RegExp }[] = [
 async function getWeeklyNarrative(): Promise<NarrativeMention[]> {
   const since = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
   const rows = await db
-    .select({ title: youtubeVideos.title })
+    .select({ title: youtubeVideos.title, videoId: youtubeVideos.videoId })
     .from(youtubeVideos)
     .where(gte(youtubeVideos.publishedAt, since))
     .limit(2000);
 
-  const counts = new Map<string, number>();
+  const result: NarrativeMention[] = [];
   for (const { topic, pattern } of NARRATIVE_TERMS) {
-    const n = rows.filter((r) => pattern.test(r.title)).length;
-    if (n > 0) counts.set(topic, n);
+    const matched = rows.filter((r) => pattern.test(r.title));
+    if (matched.length > 0) {
+      result.push({
+        topic,
+        count: matched.length,
+        videos: matched.slice(0, 8).map((r) => ({ title: r.title, videoId: r.videoId })),
+      });
+    }
   }
-  return [...counts.entries()]
-    .map(([topic, count]) => ({ topic, count }))
-    .sort((a, b) => b.count - a.count)
-    .slice(0, 6);
+  return result.sort((a, b) => b.count - a.count).slice(0, 6);
 }
 
 function buildIdeas(
@@ -132,11 +136,15 @@ function buildIdeas(
 
   // 4. Narrativa dominante da semana (baseado nos vídeos que você acompanha)
   if (narrative.length > 0 && narrative[0].count >= 3) {
+    const n = narrative[0];
+    const videoLines = n.videos
+      .map((v) => `📺 <a href="https://youtube.com/watch?v=${v.videoId}">${v.title}</a>`)
+      .join("\n");
     ideas.push({
-      title: `Narrativa da semana: ${narrative[0].topic}`,
-      detail: `"${narrative[0].topic}" apareceu em ${narrative[0].count} vídeos dos canais que você segue na última semana — é o que mais está sendo comentado agora.`,
-      conviction: narrative[0].count >= 6 ? "forte" : "médio",
-      score: narrative[0].count,
+      title: `Narrativa da semana: ${n.topic}`,
+      detail: `"${n.topic}" apareceu em ${n.count} vídeos dos canais que você segue na última semana:\n\n${videoLines}`,
+      conviction: n.count >= 6 ? "forte" : "médio",
+      score: n.count,
     });
   }
 
