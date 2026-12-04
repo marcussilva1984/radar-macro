@@ -18,7 +18,12 @@ export async function GET(req: Request) {
     const board = await getCryptoBoard();
     const strong = board.ideas.filter((i) => i.conviction === "forte");
     if (strong.length > 0) {
-      const lines = strong.map((i) => `🔴 <b>${i.title}</b>\n${i.detail}`);
+      const lines = strong.map((i) => {
+        const videoBlock = i.videos && i.videos.length > 0
+          ? "\n\n" + i.videos.map((v) => `📺 <a href="https://youtube.com/watch?v=${v.videoId}">${v.title}</a>`).join("\n")
+          : "";
+        return `🔴 <b>${i.title}</b>\n${i.detail}${videoBlock}`;
+      });
       await sendTelegramMessage(`<b>Radar Macro — alertas fortes de Cripto hoje</b>\n\n${lines.join("\n\n")}`);
       sent = true;
     }

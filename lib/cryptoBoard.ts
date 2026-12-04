@@ -12,6 +12,7 @@ export interface CryptoIdea {
   detail: string;
   conviction: Conviction;
   score: number;
+  videos?: { title: string; videoId: string }[];
 }
 
 export interface NarrativeMention {
@@ -68,11 +69,20 @@ async function getWeeklyNarrative(): Promise<NarrativeMention[]> {
   return result.sort((a, b) => b.count - a.count).slice(0, 6);
 }
 
+function findVideos(
+  rows: { title: string; videoId: string }[],
+  pattern: RegExp,
+  max = 8
+): { title: string; videoId: string }[] {
+  return rows.filter((r) => pattern.test(r.title)).slice(0, max);
+}
+
 function buildIdeas(
   btc: CoinMarket | null,
   categories: CoinCategory[],
   fearGreed: FearGreed | null,
-  narrative: NarrativeMention[]
+  narrative: NarrativeMention[],
+  videoRows: { title: string; videoId: string }[]
 ): CryptoIdea[] {
   const ideas: CryptoIdea[] = [];
 
@@ -86,6 +96,7 @@ function buildIdeas(
         detail: `24h ${btc.changePct24h.toFixed(2)}% e 7d ${btc.changePct7d.toFixed(2)}% na mesma direção — tendência de fundo, não só ruído do dia. Altcoins tendem a amplificar esse movimento.`,
         conviction: convictionOf(Math.abs(btc.changePct7d)),
         score: Math.abs(btc.changePct7d),
+        videos: findVideos(videoRows, /bitcoin|\bbtc\b/i),
       });
     }
   }
@@ -97,20 +108,24 @@ function buildIdeas(
   if (sorted.length > 0) {
     const top = sorted[0];
     if (top.marketCapChangePct24h !== null && top.marketCapChangePct24h >= SIGNAL_THRESHOLD) {
+      const sectorPattern = new RegExp(top.name.split(/\s+/)[0], "i");
       ideas.push({
         title: `Setor em alta: ${top.name} (+${top.marketCapChangePct24h.toFixed(2)}% em 24h)`,
         detail: `Market cap do setor subindo mais que o resto do mercado — força relativa, não é só BTC puxando tudo junto.`,
         conviction: convictionOf(top.marketCapChangePct24h),
         score: top.marketCapChangePct24h,
+        videos: findVideos(videoRows, sectorPattern),
       });
     }
     const bottom = sorted[sorted.length - 1];
     if (bottom.marketCapChangePct24h !== null && bottom.marketCapChangePct24h <= -SIGNAL_THRESHOLD) {
+      const sectorPattern = new RegExp(bottom.name.split(/\s+/)[0], "i");
       ideas.push({
         title: `Setor em queda: ${bottom.name} (${bottom.marketCapChangePct24h.toFixed(2)}% em 24h)`,
         detail: `Fluxo saindo desse setor mais rápido que o mercado — cautela em posições compradas aqui.`,
         conviction: convictionOf(Math.abs(bottom.marketCapChangePct24h)),
         score: Math.abs(bottom.marketCapChangePct24h),
+        videos: findVideos(videoRows, sectorPattern),
       });
     }
   }
@@ -123,6 +138,7 @@ function buildIdeas(
         detail: `Historicamente zona de capitulação — contrários costumam ver como oportunidade, mas pode continuar caindo. Não é sinal de entrada isolado.`,
         conviction: "médio",
         score: Math.abs(fearGreed.value - 50),
+        videos: findVideos(videoRows, /fear|greed|medo|ganância|capitula/i),
       });
     } else if (fearGreed.value >= 75) {
       ideas.push({
@@ -130,6 +146,7 @@ function buildIdeas(
         detail: `Historicamente zona de euforia — maior risco de correção abrupta. Bom momento pra revisar tamanho de posição.`,
         conviction: "médio",
         score: Math.abs(fearGreed.value - 50),
+        videos: findVideos(videoRows, /fear|greed|medo|ganância|euforia|correção/i),
       });
     }
   }
@@ -137,14 +154,12 @@ function buildIdeas(
   // 4. Narrativa dominante da semana (baseado nos vídeos que você acompanha)
   if (narrative.length > 0 && narrative[0].count >= 3) {
     const n = narrative[0];
-    const videoLines = n.videos
-      .map((v) => `📺 <a href="https://youtube.com/watch?v=${v.videoId}">${v.title}</a>`)
-      .join("\n");
     ideas.push({
       title: `Narrativa da semana: ${n.topic}`,
-      detail: `"${n.topic}" apareceu em ${n.count} vídeos dos canais que você segue na última semana:\n\n${videoLines}`,
+      detail: `"${n.topic}" apareceu em ${n.count} vídeos dos canais que você segue na última semana.`,
       conviction: n.count >= 6 ? "forte" : "médio",
       score: n.count,
+      videos: n.videos,
     });
   }
 
@@ -222,11 +237,16 @@ export async function getCryptoBoard(): Promise<{
   ideas: CryptoIdea[];
   entradas: CryptoEntrada[];
 }> {
-  const [coins, categories, fearGreed, narrative] = await Promise.all([
+  const since = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+  const [coins, categories, fearGreed, narrative, videoRows] = await Promise.all([
     getCoinMarkets(TRACKED_COINS),
     getCoinCategories(),
     getFearGreedIndex(),
     getWeeklyNarrative(),
+    db.select({ title: youtubeVideos.title, videoId: youtubeVideos.videoId })
+      .from(youtubeVideos)
+      .where(gte(youtubeVideos.publishedAt, since))
+      .limit(2000),
   ]);
 
   const btc = coins.find((c) => c.id === "bitcoin") ?? null;
@@ -236,7 +256,7 @@ export async function getCryptoBoard(): Promise<{
     .sort((a, b) => (b.marketCapChangePct24h ?? 0) - (a.marketCapChangePct24h ?? 0))
     .slice(0, 10);
 
-  const ideas = buildIdeas(btc, topCategories, fearGreed, narrative);
+  const ideas = buildIdeas(btc, topCategories, fearGreed, narrative, videoRows);
   const entradas = buildEntradas(btc, coins);
 
   return { coins, categories: topCategories, fearGreed, narrative, ideas, entradas };
