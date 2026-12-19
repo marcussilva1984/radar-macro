@@ -14,11 +14,12 @@ interface YahooChartResult {
 // usada no Terminal de Mercado para preços/índices/forex.
 export async function fetchDailyCloses(
   yahooSymbol: string,
-  rangeDays = 5
+  rangeDays = 5,
+  interval: "1d" | "1h" = "1d"
 ): Promise<Array<{ date: Date; close: number }>> {
   const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(
     yahooSymbol
-  )}?range=${rangeDays}d&interval=1d`;
+  )}?range=${rangeDays}d&interval=${interval}`;
 
   const res = await fetch(url, {
     headers: { "User-Agent": "Mozilla/5.0 (compatible; radar-macro/0.1)" },

@@ -15,7 +15,7 @@ export const maxDuration = 300;
 
 // Descoberta por tema (busca vídeos relevantes em QUALQUER canal, mesmo os que você não
 // segue) — cara em cota (search.list = 100 unid/tema, ~800/rodada), por isso roda só 2x/dia,
-// diferente do check de inscrições (barato, 8x/dia em /api/cron/ingest-youtube).
+// diferente do check de inscrições (barato, 6x/dia em /api/cron/ingest-youtube).
 export async function GET(req: Request) {
   const auth = req.headers.get("authorization");
   if (!process.env.CRON_SECRET || auth !== `Bearer ${process.env.CRON_SECRET}`) {

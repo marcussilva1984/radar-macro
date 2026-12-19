@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
+import { alertRule, distancePct, fmtUsd as fmt, proximityWidth } from "@/lib/alertDistance";
 
 type CoinResult = { id: string; symbol: string; name: string; thumb: string };
 
@@ -9,7 +10,7 @@ type Alert = {
   symbol: string;
   coinId: string | null;
   targetPrice: number;
-  direction: "above" | "below";
+  direction: string; // above | below | rise_pct | drop_pct | step
   active: string; // "true" | "false"
   triggeredAt: string | null;
   createdAt: string;
@@ -71,12 +72,6 @@ function CoinSearch({ onSelect }: { onSelect: (coin: CoinResult) => void }) {
       )}
     </div>
   );
-}
-
-function fmt(n: number) {
-  if (n >= 1000) return "$" + n.toLocaleString("en-US", { maximumFractionDigits: 0 });
-  if (n >= 1) return "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 4 });
-  return "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 6 });
 }
 
 export default function AlertasPage() {
@@ -150,7 +145,14 @@ export default function AlertasPage() {
     await load();
   }
 
-  const active = alerts.filter((a) => a.active === "true");
+  // Mais perto do alvo primeiro; sem preço ou por variação, no fim.
+  const active = alerts
+    .filter((a) => a.active === "true")
+    .map((a) => {
+      const current = a.coinId ? prices[a.coinId] : undefined;
+      return { ...a, current, distance: distancePct(a.direction, a.targetPrice, current) };
+    })
+    .sort((a, b) => (a.distance ?? Infinity) - (b.distance ?? Infinity) || 0);
   const history = alerts.filter((a) => a.active !== "true");
 
   return (
@@ -214,30 +216,29 @@ export default function AlertasPage() {
       ) : (
         <ul className="mt-3 divide-y divide-zinc-100 dark:divide-zinc-800 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950">
           {active.map((a) => {
-            const current = a.coinId ? prices[a.coinId] : undefined;
-            const hit =
-              current != null &&
-              ((a.direction === "above" && current >= a.targetPrice) ||
-                (a.direction === "below" && current <= a.targetPrice));
+            const near = a.distance !== null && a.distance <= 5;
             return (
-              <li key={a.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3 tabular-nums">
-                <div className="flex items-center gap-3 min-w-0">
-                  <span className="w-16 font-semibold text-black dark:text-zinc-50 shrink-0">{a.symbol}</span>
-                  <span className="text-zinc-400 text-xs shrink-0">
-                    {a.direction === "above" ? "📈 acima de" : "📉 abaixo de"}
-                  </span>
-                  <span className="font-medium text-black dark:text-zinc-100 shrink-0">
-                    {fmt(a.targetPrice)}
-                  </span>
+              <li key={a.id} className="grid grid-cols-[4rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-4 py-3 tabular-nums sm:grid-cols-[4rem_11rem_minmax(0,1fr)_7rem_auto]">
+                <span className="font-semibold text-text">{a.symbol}</span>
+                <div className="min-w-0 text-sm">
+                  <p className="text-text">{alertRule(a.direction, a.targetPrice)}</p>
+                  {a.current != null && <p className="text-xs text-text-muted">agora {fmt(a.current)}</p>}
                 </div>
-                <div className="flex items-center gap-3 shrink-0">
-                  {current != null && (
-                    <span className={`text-sm font-medium ${hit ? "text-green-500" : "text-zinc-400"}`}>
-                      atual: {fmt(current)}
-                    </span>
+                <div className="order-last col-span-3 h-1.5 rounded bg-panel-alt sm:order-none sm:col-span-1">
+                  {a.distance !== null && (
+                    <div
+                      className={`h-1.5 rounded ${near ? "bg-gold" : "bg-zinc-500"}`}
+                      style={{ width: `${proximityWidth(a.distance)}%` }}
+                    />
                   )}
+                </div>
+                <div className="flex items-center justify-end gap-3 sm:contents">
+                  <span className={`text-right text-sm font-medium ${near ? "text-gold-bright" : "text-text-muted"}`}>
+                    {a.distance === null ? "—" : a.distance === 0 ? "no alvo" : `falta ${a.distance.toFixed(1)}%`}
+                  </span>
                   <button
                     onClick={() => handleDelete(a.id)}
+                    aria-label={`Apagar alerta de ${a.symbol}`}
                     className="text-xs text-red-500 hover:text-red-700"
                   >
                     ✕
@@ -258,10 +259,7 @@ export default function AlertasPage() {
               <li key={a.id} className="flex items-center justify-between px-4 py-3 opacity-50 gap-4">
                 <div className="flex items-center gap-3">
                   <span className="w-16 font-semibold text-zinc-500">{a.symbol}</span>
-                  <span className="text-zinc-400 text-xs">
-                    {a.direction === "above" ? "acima de" : "abaixo de"}
-                  </span>
-                  <span className="text-zinc-500">{fmt(a.targetPrice)}</span>
+                  <span className="text-zinc-500">{alertRule(a.direction, a.targetPrice)}</span>
                 </div>
                 <span className="text-xs text-zinc-400">
                   {a.triggeredAt ? new Date(a.triggeredAt).toLocaleString("pt-BR") : ""}

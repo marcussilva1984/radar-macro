@@ -17,6 +17,7 @@ export interface TensionIndex {
   };
   // Pra montar o "resumo executivo" na home sem repetir as consultas.
   topForexIdea: TradeIdea | null;
+  topForexIdeas: TradeIdea[]; // 3 melhores, por convicção e força
   topCorrelationBreak: CorrelationShift | null;
   topFlowNode: FlowNode | null;
   nextEvent: (CalendarEvent & { daysUntil: number }) | null;
@@ -75,6 +76,10 @@ export async function getTensionIndex(): Promise<TensionIndex> {
       ? [...correlationShifts].sort((a, b) => (b.shift ?? 0) - (a.shift ?? 0))[0]
       : null;
   const topForexIdea = ideas.find((i) => i.conviction === "forte") ?? ideas[0] ?? null;
+  const rank = { forte: 0, médio: 1, fraco: 2 };
+  const topForexIdeas = [...ideas]
+    .sort((a, b) => rank[a.conviction] - rank[b.conviction] || b.score - a.score)
+    .slice(0, 3);
   const nextEvent = getNextEvent();
 
   return {
@@ -88,6 +93,7 @@ export async function getTensionIndex(): Promise<TensionIndex> {
       flowExtremes: Math.round(flowComponent),
     },
     topForexIdea,
+    topForexIdeas,
     topCorrelationBreak,
     topFlowNode,
     nextEvent,

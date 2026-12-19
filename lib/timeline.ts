@@ -2,6 +2,7 @@ import "server-only";
 import { db } from "@/lib/db/client";
 import { macroEvents, flowSeries } from "@/lib/db/schema";
 import { desc, gte } from "drizzle-orm";
+import { toDaily } from "@/lib/dailySeries";
 import { FLOW_SYMBOLS } from "@/lib/sources/flowSymbols";
 import { zScore } from "@/lib/stats";
 
@@ -69,11 +70,9 @@ export async function getRecentTimeline(days = 14): Promise<TimelineEntry[]> {
     .orderBy(desc(macroEvents.publishedAt))
     .limit(150);
 
-  const allFlows = await db
-    .select()
-    .from(flowSeries)
-    .where(gte(flowSeries.date, historySince))
-    .orderBy(flowSeries.date);
+  const allFlows = toDaily(
+    await db.select().from(flowSeries).where(gte(flowSeries.date, historySince)).orderBy(flowSeries.date)
+  );
 
   const events = dedupeEvents(rawEvents);
 

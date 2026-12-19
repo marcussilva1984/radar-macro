@@ -2,6 +2,7 @@ import "server-only";
 import { db } from "@/lib/db/client";
 import { flowSeries, correlationBreaks } from "@/lib/db/schema";
 import { gte, desc } from "drizzle-orm";
+import { toDaily } from "@/lib/dailySeries";
 import { FLOW_SYMBOLS } from "@/lib/sources/flowSymbols";
 import { pearsonCorrelation } from "@/lib/stats";
 
@@ -17,11 +18,9 @@ export interface CorrelationShift {
 // estável (30d) que diverge na janela curta (7d) é sinal de narrativa nova/rotação de fluxo.
 export async function getCorrelationShifts(): Promise<CorrelationShift[]> {
   const since = new Date(Date.now() - 35 * 24 * 60 * 60 * 1000);
-  const rows = await db
-    .select()
-    .from(flowSeries)
-    .where(gte(flowSeries.date, since))
-    .orderBy(flowSeries.date);
+  const rows = toDaily(
+    await db.select().from(flowSeries).where(gte(flowSeries.date, since)).orderBy(flowSeries.date)
+  );
 
   const bySymbol = new Map<string, Array<{ date: string; changePct: number }>>();
   for (const r of rows) {

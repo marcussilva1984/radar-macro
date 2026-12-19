@@ -2,6 +2,7 @@ import "server-only";
 import { db } from "@/lib/db/client";
 import { flowSeries, ideaSnapshots } from "@/lib/db/schema";
 import { and, eq, isNull, lte, desc } from "drizzle-orm";
+import { toDaily } from "@/lib/dailySeries";
 import { getForexBoard } from "@/lib/forex";
 
 const EVAL_AFTER_DAYS = 7;
@@ -41,12 +42,13 @@ export async function evaluateIdeas(): Promise<number> {
 
   let evaluated = 0;
   for (const snap of pending) {
-    const recent = await db
+    const stored = await db
       .select()
       .from(flowSeries)
       .where(eq(flowSeries.symbol, snap.pair))
       .orderBy(desc(flowSeries.date))
-      .limit(EVAL_AFTER_DAYS + 2);
+      .limit(40); // sobra pra repetidas e fins de semana, que o toDaily descarta
+    const recent = toDaily(stored).slice(-(EVAL_AFTER_DAYS + 2));
 
     // Soma os changePct diários desde o snapshot como proxy de variação acumulada do par.
     const sinceSnapshot = recent.filter((r) => r.date >= snap.createdAt && r.changePct !== null);

@@ -2,6 +2,11 @@ import { getTensionIndex } from "@/lib/tensionIndex";
 import { getFearGreedIndex } from "@/lib/sources/fearGreed";
 import { getUpcomingUSEvents } from "@/lib/sources/economicCalendar";
 import { getImportantUSEventsThisWeek, type FFEventWithCountdown } from "@/lib/sources/forexFactory";
+import Link from "next/link";
+import { getNearestAlerts, type NearAlert } from "@/lib/nearestAlerts";
+import { alertRule, fmtUsd, proximityWidth } from "@/lib/alertDistance";
+import { getRecentVideos } from "@/lib/videos";
+import { decodeEntities } from "@/lib/htmlEntities";
 import { FLOW_SYMBOLS } from "@/lib/sources/flowSymbols";
 
 const IMPACT_STYLE: Record<string, string> = {
@@ -69,23 +74,59 @@ function StatTile({
   );
 }
 
+const CONVICTION_BADGE: Record<string, string> = {
+  forte: "bg-red-600 text-white",
+  médio: "bg-yellow-500 text-black",
+  fraco: "bg-blue-500 text-white",
+};
+
+function Panel({ title, href, children }: { title: string; href: string; children: React.ReactNode }) {
+  return (
+    <section className="min-w-0 rounded-lg border border-l-2 border-border border-l-gold bg-panel p-4">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-sm font-semibold uppercase tracking-wide text-gold-bright">{title}</p>
+        <Link href={href} className="shrink-0 text-xs text-text-muted hover:text-gold-bright">
+          ver tudo →
+        </Link>
+      </div>
+      {children}
+    </section>
+  );
+}
+
+// Vídeos fortes das últimas 24h: os que você segue e os descobertos, mais novos primeiro.
+async function getStrongVideos() {
+  const { followed, discovered } = await getRecentVideos(1);
+  return [...followed, ...discovered]
+    .filter((v) => v.conviction === "forte")
+    .sort((a, b) => b.publishedAt.getTime() - a.publishedAt.getTime())
+    .slice(0, 5);
+}
+
 export default async function Home() {
   let tension: Awaited<ReturnType<typeof getTensionIndex>> | null = null;
   let fearGreed: Awaited<ReturnType<typeof getFearGreedIndex>> = null;
   let error: string | null = null;
   let ffEvents: FFEventWithCountdown[] = [];
-  let calendarSource: "forexfactory" | "manual" = "forexfactory";
 
-  try {
-    [tension, fearGreed] = await Promise.all([getTensionIndex(), getFearGreedIndex()]);
-  } catch (e) {
-    error = (e as Error).message;
-  }
+  let alerts: NearAlert[] = [];
+  let videos: Awaited<ReturnType<typeof getStrongVideos>> = [];
+  const [t, fg, al, vi] = await Promise.allSettled([
+    getTensionIndex(),
+    getFearGreedIndex(),
+    getNearestAlerts(5),
+    getStrongVideos(),
+  ]);
+  if (t.status === "fulfilled") tension = t.value;
+  else error = (t.reason as Error).message;
+  if (fg.status === "fulfilled") fearGreed = fg.value;
+  if (al.status === "fulfilled") alerts = al.value;
+  if (vi.status === "fulfilled") videos = vi.value;
 
   try {
     ffEvents = await getImportantUSEventsThisWeek(10);
   } catch {
-    calendarSource = "manual";
+    // sem feed, cai no calendário fixo abaixo
   }
   const usEvents =
     ffEvents.length > 0
@@ -219,10 +260,73 @@ export default async function Home() {
           </div>
         )}
 
+        <div className="mt-6 grid items-start gap-3 lg:grid-cols-3">
+          {tension && tension.topForexIdeas.length > 0 && (
+            <Panel title="Melhores ideias de Forex" href="/forex">
+              <ul className="mt-2 divide-y divide-border">
+                {tension.topForexIdeas.map((i) => (
+                  <li key={i.title} className="py-2 text-sm">
+                    <p className="font-medium text-text">
+                      <span className={`mr-2 rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase ${CONVICTION_BADGE[i.conviction]}`}>
+                        {i.conviction}
+                      </span>
+                      {i.title}
+                    </p>
+                    <p className="mt-1 line-clamp-2 text-xs text-text-muted">{i.detail}</p>
+                  </li>
+                ))}
+              </ul>
+            </Panel>
+          )}
+
+          {alerts.length > 0 && (
+            <Panel title="Alertas mais perto" href="/alertas">
+              <ul className="mt-2 divide-y divide-border">
+                {alerts.map((a) => (
+                  <li key={a.id} className="py-2 text-sm tabular-nums">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="font-semibold text-text">{a.symbol}</span>
+                      <span className="text-xs text-gold-bright">falta {a.distance.toFixed(1)}%</span>
+                    </div>
+                    <div className="mt-1 h-1 rounded bg-panel-alt">
+                      <div className="h-1 rounded bg-gold" style={{ width: `${proximityWidth(a.distance)}%` }} />
+                    </div>
+                    <p className="mt-1 text-xs text-text-muted">
+                      {alertRule(a.direction, a.targetPrice)} · agora {fmtUsd(a.current)}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </Panel>
+          )}
+
+          <Panel title="Vídeos fortes (24h)" href="/videos">
+            {videos.length === 0 ? (
+              <p className="mt-2 text-sm text-text-muted">Nenhum vídeo forte nas últimas 24 horas.</p>
+            ) : (
+              <ul className="mt-2 divide-y divide-border">
+                {videos.map((v) => (
+                  <li key={v.videoId} className="py-2 text-sm">
+                    <a
+                      href={`https://www.youtube.com/watch?v=${v.videoId}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="line-clamp-2 font-medium text-text hover:text-gold-bright"
+                    >
+                      {decodeEntities(v.title)}
+                    </a>
+                    <p className="mt-0.5 text-xs text-text-muted">{v.channelTitle}</p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Panel>
+        </div>
+
         {usEvents.length > 0 && (
           <div className="mt-6 rounded-lg border border-l-2 border-border border-l-gold bg-panel p-4">
             <p className="text-sm font-semibold uppercase tracking-wide text-gold-bright">
-              Calendário da semana (EUA)
+              {ffEvents.length > 0 ? "Calendário da semana (EUA)" : "Próximos eventos (EUA)"}
             </p>
             <ul className="mt-2 divide-y divide-zinc-100 dark:divide-zinc-800">
               {usEvents.map((e) => (
@@ -253,7 +357,7 @@ export default async function Home() {
               ))}
             </ul>
             <p className="mt-2 text-[11px] text-zinc-400">
-              Fonte: {calendarSource === "forexfactory" ? "ForexFactory (feed público)" : "calendário manual (fallback)"}
+              Fonte: {ffEvents.length > 0 ? "ForexFactory (feed público)" : "calendários oficiais (BLS e Fed)"}
             </p>
           </div>
         )}

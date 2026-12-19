@@ -10,6 +10,7 @@ import {
   type FxPair,
   type FxCurrency,
 } from "@/lib/sources/forexSymbols";
+import { toDaily } from "@/lib/dailySeries";
 import { POLICY_RATES } from "@/lib/sources/policyRates";
 import { pearsonCorrelation } from "@/lib/stats";
 
@@ -103,7 +104,7 @@ function convictionOf(
 
 async function getSeriesBySymbol(days: number): Promise<Map<string, Array<{ date: Date; changePct: number; close: number }>>> {
   const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
-  const rows = await db.select().from(flowSeries).where(gte(flowSeries.date, since)).orderBy(flowSeries.date);
+  const rows = toDaily(await db.select().from(flowSeries).where(gte(flowSeries.date, since)).orderBy(flowSeries.date));
 
   const bySymbol = new Map<string, Array<{ date: Date; changePct: number; close: number }>>();
   for (const r of rows) {
@@ -350,8 +351,8 @@ export async function getForexBoard(): Promise<{
   entradas: Entrada[];
   audNzdCorr: number | null;
 }> {
-  // 90 dias: RSI(14) diário precisa de 15+ candles, RSI(14) semanal precisa de 75+ dias.
-  const bySymbol = await getSeriesBySymbol(90);
+  // 130 dias: RSI(14) diário precisa de 15+ candles, RSI(14) semanal precisa de 75+ dias.
+  const bySymbol = await getSeriesBySymbol(130);
 
   const dailyChanges = new Map<FxPair, number>();
   const weeklyChanges = new Map<FxPair, number>();
@@ -372,7 +373,7 @@ export async function getForexBoard(): Promise<{
 
   const audSeries = bySymbol.get("AUDUSD")?.map((s) => s.changePct) ?? [];
   const nzdSeries = bySymbol.get("NZDUSD")?.map((s) => s.changePct) ?? [];
-  const audNzdCorr = pearsonCorrelation(audSeries, nzdSeries);
+  const audNzdCorr = pearsonCorrelation(audSeries.slice(-30), nzdSeries.slice(-30));
 
   const signals: FxPairSignal[] = FX_PAIRS.map(({ pair, base, quote }) => {
     const changePct = dailyChanges.get(pair) ?? null;

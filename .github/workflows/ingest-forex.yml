@@ -1,0 +1,14 @@
+name: Ingest Forex (manual)
+
+# O agendamento diário é da Vercel (vercel.json). Este é só pra rodar na mão quando precisar.
+on:
+  workflow_dispatch: {}
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call ingest-forex endpoint
+        run: |
+          curl -s --fail-with-body -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            "https://radar-macro.vercel.app/api/cron/ingest-forex"

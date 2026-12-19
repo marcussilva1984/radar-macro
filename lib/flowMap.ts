@@ -2,6 +2,7 @@ import "server-only";
 import { db } from "@/lib/db/client";
 import { flowSeries } from "@/lib/db/schema";
 import { gte } from "drizzle-orm";
+import { toDaily } from "@/lib/dailySeries";
 import { FLOW_SYMBOLS } from "@/lib/sources/flowSymbols";
 import { FRED_INDICES } from "@/lib/sources/fredIndices";
 import { computeCurrencyStrength } from "@/lib/forex";
@@ -19,7 +20,7 @@ export interface FlowNode {
 // treasuries, DXY), tudo na mesma escala de comparação.
 export async function getFlowMap(): Promise<FlowNode[]> {
   const since = new Date(Date.now() - 12 * 24 * 60 * 60 * 1000);
-  const rows = await db.select().from(flowSeries).where(gte(flowSeries.date, since)).orderBy(flowSeries.date);
+  const rows = toDaily(await db.select().from(flowSeries).where(gte(flowSeries.date, since)).orderBy(flowSeries.date));
 
   const bySymbol = new Map<string, Array<{ changePct: number | null; close: number }>>();
   for (const r of rows) {

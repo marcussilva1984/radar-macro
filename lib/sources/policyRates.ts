@@ -1,7 +1,7 @@
 // Taxas de juros de referência dos bancos centrais, por moeda. Manual — não existe fonte
 // grátis confiável/estruturada pra isso; atualize quando algum BC mudar a taxa (a timeline
-// de eventos em / já avisa quando isso acontece). Conferidas nos sites oficiais em 30/10/2026
-// (RBNZ e BoJ via cobertura de imprensa — os sites oficiais bloquearam a consulta automática).
+// de eventos em / já avisa quando isso acontece). Conferidas nos sites oficiais em 19/12/2026
+// (Fed e BoE no dado oficial; BCE, BoJ, RBA, RBNZ e SNB pela cobertura da decisão de dezembro).
 export interface PolicyRateInfo {
   rate: number;
   bank: string;
@@ -9,20 +9,20 @@ export interface PolicyRateInfo {
 }
 
 export const POLICY_RATE_INFO: Record<string, PolicyRateInfo> = {
-  USD: { rate: 4.0, bank: "Fed (topo da banda)", lastChange: "" },
-  EUR: { rate: 2.5, bank: "BCE (depósito)", lastChange: "2026-09-16" },
-  GBP: { rate: 3.75, bank: "BoE", lastChange: "" },
+  USD: { rate: 4.25, bank: "Fed (topo da banda)", lastChange: "2026-12-09" },
+  EUR: { rate: 2.75, bank: "BCE (depósito)", lastChange: "2026-12-17" },
+  GBP: { rate: 4.0, bank: "BoE", lastChange: "2026-11-05" },
   CHF: { rate: 0.0, bank: "SNB", lastChange: "" },
-  JPY: { rate: 1.25, bank: "BoJ", lastChange: "2026-09-18" },
-  AUD: { rate: 4.6, bank: "RBA", lastChange: "2026-09-30" },
-  NZD: { rate: 2.75, bank: "RBNZ", lastChange: "" },
+  JPY: { rate: 1.5, bank: "BoJ", lastChange: "2026-12-18" },
+  AUD: { rate: 4.85, bank: "RBA", lastChange: "" },
+  NZD: { rate: 3.0, bank: "RBNZ", lastChange: "2026-12-09" },
 };
 
 export const POLICY_RATES: Record<string, number> = Object.fromEntries(
   Object.entries(POLICY_RATE_INFO).map(([currency, info]) => [currency, info.rate])
 );
 
-export const POLICY_RATES_UPDATED_AT = "2026-10-30";
+export const POLICY_RATES_UPDATED_AT = "2026-12-19";
 
 // Depois disso o painel de carry avisa que as taxas podem estar velhas. BoE e RBA se reúnem
 // mensalmente, então 20 dias captura qualquer reunião que tenha passado sem atualização.

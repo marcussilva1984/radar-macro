@@ -1,16 +1,15 @@
-name: Ingest YouTube (subscriptions 8x/day + discover 2x/day)
+name: Ingest YouTube (subscriptions 6x/day)
 
 on:
   schedule:
-    # Canais que você segue — barato em cota (~980 unid/rodada), 8x/dia (a cada 3h).
-    - cron: "0 4 * * *"
-    - cron: "0 7 * * *"
-    - cron: "0 10 * * *"
-    - cron: "0 13 * * *"
-    - cron: "0 16 * * *"
-    - cron: "0 19 * * *"
-    - cron: "0 22 * * *"
+    # Canais que você segue — barato em cota (~980 unid/rodada), 6x/dia (a cada 4h).
+    # Com 8x, somando a descoberta e os seeds, o dia encostava no limite de 10.000 unidades.
     - cron: "0 1 * * *"
+    - cron: "0 5 * * *"
+    - cron: "0 9 * * *"
+    - cron: "0 13 * * *"
+    - cron: "0 17 * * *"
+    - cron: "0 21 * * *"
   workflow_dispatch: {}
 
 jobs:

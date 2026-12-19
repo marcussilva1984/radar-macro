@@ -109,7 +109,7 @@ export const priceAlerts = pgTable(
     assetClass: text("asset_class").notNull().default("cripto"),
     label: text("label").notNull(),
     coinId: text("coin_id"),                  // id CoinGecko, ex: 'bitcoin'
-    direction: text("direction").notNull(),   // 'above' | 'below'
+    direction: text("direction").notNull(),   // 'above' | 'below' | 'rise_pct' | 'drop_pct' | 'step' (os 3 últimos só pelo Terminal)
     targetPrice: doublePrecision("target_price").notNull(),
     active: text("active").notNull().default("true"), // stored as text "true"/"false"
     triggeredAt: timestamp("triggered_at"),
@@ -142,6 +142,13 @@ export const tensionState = pgTable("tension_state", {
   level: text("level").notNull(), // 'baixa' | 'média' | 'alta'
   score: doublePrecision("score").notNull(),
   headline: text("headline").notNull(),
+  recordedAt: timestamp("recorded_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+// Pares que estavam na lista "carry confirmado" na última rodada, pra avisar só os novos.
+export const carryState = pgTable("carry_state", {
+  pair: text("pair").primaryKey(),
+  action: text("action").notNull(), // 'compra' | 'venda'
   recordedAt: timestamp("recorded_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

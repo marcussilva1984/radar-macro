@@ -16,7 +16,7 @@ import {
 export const maxDuration = 300;
 
 // Canais que você segue de verdade (subscriptions.list) — barato em cota (~980 unidades),
-// por isso roda com mais frequência (8x/dia) que a descoberta por tema (2x/dia, mais cara).
+// por isso roda com mais frequência (6x/dia) que a descoberta por tema (2x/dia, mais cara).
 export async function GET(req: Request) {
   const auth = req.headers.get("authorization");
   if (!process.env.CRON_SECRET || auth !== `Bearer ${process.env.CRON_SECRET}`) {

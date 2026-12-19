@@ -36,6 +36,8 @@ function actionText(i: CarryIdea) {
 
 // Painel fixo da aba Forex: ranking de carry trades + tabela de juros usada no cálculo.
 export function CarryTradesPanel({ ideas }: { ideas: CarryIdea[] }) {
+  const best = ideas.filter((i) => i.status === "confirmado");
+  const others = ideas.filter((i) => i.status !== "confirmado");
   const rates = Object.entries(POLICY_RATE_INFO).sort((a, b) => b[1].rate - a[1].rate);
 
   return (
@@ -47,6 +49,30 @@ export function CarryTradesPanel({ ideas }: { ideas: CarryIdea[] }) {
       </p>
       <StaleWarning />
 
+      {best.length === 0 ? (
+        <p className="mt-3 rounded-lg border border-border bg-panel p-4 text-sm text-text-muted">
+          Nenhum par com carry positivo e preço a favor no dia e na semana agora. Quando surgir um, você
+          recebe no Telegram.
+        </p>
+      ) : (
+        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {best.map((i) => (
+            <div key={i.pair} className="rounded-lg border border-green-900 bg-green-950 px-4 py-3 tabular-nums">
+              <p className="font-semibold text-text">{actionText(i)}</p>
+              <p className="mt-1 text-xl font-bold text-green-400">+{i.carryPp.toFixed(2)}% a.a.</p>
+              <p className="mt-1 text-xs text-text-muted">
+                dia {pct(i.changePct)} · semana {pct(i.weeklyChangePct)} · ~${i.swapPerLotPerDay.toFixed(2)}/lote/dia*
+              </p>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {others.length > 0 && (
+        <details className="mt-3">
+          <summary className="cursor-pointer text-sm text-text-muted hover:text-gold-bright">
+            Ver os outros {others.length} pares com carry positivo (preço ainda não está a favor)
+          </summary>
       <div className="mt-3 overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
@@ -60,7 +86,7 @@ export function CarryTradesPanel({ ideas }: { ideas: CarryIdea[] }) {
             </tr>
           </thead>
           <tbody>
-            {ideas.map((i) => (
+            {others.map((i) => (
               <tr key={i.pair} className="border-b border-zinc-100 dark:border-zinc-900" title={CARRY_STATUS_LABEL[i.status]}>
                 <td className="py-2 pr-3">{CARRY_STATUS_ICON[i.status]}</td>
                 <td className="py-2 pr-3 font-medium text-black dark:text-zinc-50">{actionText(i)}</td>
@@ -73,6 +99,8 @@ export function CarryTradesPanel({ ideas }: { ideas: CarryIdea[] }) {
           </tbody>
         </table>
       </div>
+        </details>
+      )}
       <p className="mt-2 text-xs text-zinc-500">
         *Swap teórico de 1 lote padrão sem o desconto da corretora — o swap real costuma ser menor.
         Dia/Semana = variação do par.
