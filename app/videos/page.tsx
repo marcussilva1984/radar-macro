@@ -1,3 +1,4 @@
+import { decodeEntities } from "@/lib/htmlEntities";
 import { getRecentVideos, getRecentBrVideos, getRecentBrCryptoVideos, classifyTheme } from "@/lib/videos";
 import { isYoutubeConnected } from "@/lib/sources/googleAuth";
 import type { Conviction } from "@/lib/forex";
@@ -67,7 +68,7 @@ function VideoRow({
           rel="noopener noreferrer"
           className="font-medium text-black hover:underline dark:text-zinc-50"
         >
-          {v.title}
+          {decodeEntities(v.title)}
         </a>
       </div>
       <div className="mt-1 pl-[46px] text-xs text-zinc-500">
