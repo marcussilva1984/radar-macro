@@ -73,7 +73,7 @@ export function EntryRow({ entry }: { entry: BalanceEntry }) {
           <button
             onClick={save}
             disabled={busy}
-            className="rounded bg-blue-600 px-2 py-1 text-xs font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+            className="rounded bg-gold px-2 py-1 text-xs font-medium text-black hover:bg-gold-bright disabled:opacity-50"
           >
             Salvar
           </button>

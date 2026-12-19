@@ -102,13 +102,13 @@ export function BalanceChart({ entries, brokers }: { entries: BalanceEntry[]; br
       <div className="mb-2 flex gap-1">
         <button
           onClick={() => setMode("usd")}
-          className={`rounded px-2 py-1 text-xs font-medium ${mode === "usd" ? "bg-blue-600 text-white" : "bg-zinc-200 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400"}`}
+          className={`rounded px-2 py-1 text-xs font-medium ${mode === "usd" ? "bg-gold text-black" : "bg-zinc-200 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400"}`}
         >
           Saldo $
         </button>
         <button
           onClick={() => setMode("pct")}
-          className={`rounded px-2 py-1 text-xs font-medium ${mode === "pct" ? "bg-blue-600 text-white" : "bg-zinc-200 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400"}`}
+          className={`rounded px-2 py-1 text-xs font-medium ${mode === "pct" ? "bg-gold text-black" : "bg-zinc-200 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400"}`}
         >
           Performance %
         </button>

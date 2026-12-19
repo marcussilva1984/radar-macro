@@ -102,7 +102,7 @@ export function BrokerBalanceForm() {
         <button
           type="submit"
           disabled={status === "sending"}
-          className="w-full rounded bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+          className="w-full rounded bg-gold px-3 py-1.5 text-sm font-medium text-black hover:bg-gold-bright disabled:opacity-50"
         >
           {status === "sending" ? "Salvando…" : "Salvar"}
         </button>

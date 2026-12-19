@@ -37,7 +37,7 @@ function VideoGroup({ videos }: { videos: VideoItem[] }) {
       {themes.map(([theme, items]) => (
         <div key={theme}>
           <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-400 dark:text-zinc-500">{theme}</h3>
-          <ul className="space-y-2">
+          <ul className="grid gap-2 lg:grid-cols-2">
             {items.map((v) => <VideoRow key={v.videoId} v={v} />)}
           </ul>
         </div>
@@ -94,9 +94,9 @@ export default async function VideosPage() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-6 py-12">
+    <div className="mx-auto w-full max-w-7xl px-4 py-6">
       <h1 className="text-2xl font-semibold text-black dark:text-zinc-50">Vídeos</h1>
-      <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+      <p className="mt-1 max-w-4xl text-sm text-zinc-600 dark:text-zinc-400">
         Vídeos novos dos canais que você realmente segue (via login com Google) + alerta de
         vídeos relevantes de canais que você não segue, sobre os temas do Radar Macro
         (internacional e nacional). Ordenados por grau de importância do assunto — mesmas cores
@@ -114,7 +114,7 @@ export default async function VideosPage() {
           <p>YouTube ainda não conectado.</p>
           <a
             href="/api/auth/youtube"
-            className="mt-2 inline-block rounded bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700"
+            className="mt-2 inline-block rounded bg-gold px-3 py-1.5 text-sm font-medium text-black hover:bg-gold-bright"
           >
             Conectar com Google
           </a>

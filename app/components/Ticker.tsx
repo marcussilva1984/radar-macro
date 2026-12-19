@@ -24,7 +24,7 @@ export function Ticker({ items }: { items: TickerItem[] }) {
   if (items.length === 0) return null;
 
   return (
-    <div className="overflow-hidden border-b border-zinc-200 bg-white py-1.5 dark:border-zinc-800 dark:bg-zinc-950">
+    <div className="overflow-hidden border-b border-zinc-200 bg-white py-1.5 dark:border-zinc-800 dark:bg-zinc-950 tabular-nums">
       <div className="ticker-track flex w-max">
         <div className="flex shrink-0">
           {items.map((item, i) => (

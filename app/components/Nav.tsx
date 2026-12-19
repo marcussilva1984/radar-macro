@@ -2,41 +2,47 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 
 const LINKS = [
-  { href: "/", label: "Radar Semanal" },
+  { href: "/", label: "Radar" },
   { href: "/forex", label: "Forex" },
   { href: "/forex/carteira", label: "Carteira" },
   { href: "/cripto", label: "Cripto" },
+  { href: "/alertas", label: "Alertas" },
+  { href: "/videos", label: "Vídeos" },
+  { href: "/fluxo", label: "Fluxo" },
   { href: "/correlacoes", label: "Correlações" },
-  { href: "/fluxo", label: "Mapa de Fluxo" },
   { href: "/acoes", label: "Ações" },
   { href: "/fiis", label: "FIIs" },
   { href: "/renda-fixa", label: "Renda Fixa" },
-  { href: "/semana", label: "Resumo da semana" },
+  { href: "/semana", label: "Semana" },
   { href: "/track-record", label: "Track Record" },
-  { href: "/videos", label: "Vídeos" },
-  { href: "/alertas", label: "🔔 Alertas" },
 ];
 
 export function Nav() {
   const pathname = usePathname();
+  const activeRef = useRef<HTMLAnchorElement>(null);
+
+  useEffect(() => {
+    activeRef.current?.scrollIntoView({ block: "nearest", inline: "center" });
+  }, [pathname]);
 
   return (
-    <nav className="border-b border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
-      <div className="mx-auto flex max-w-3xl items-center gap-1 px-6 py-3 text-sm">
-        <span className="mr-3 h-2 w-2 rounded-full bg-blue-500" aria-hidden />
+    <nav className="sticky top-0 z-30 w-full border-b border-border bg-panel-alt">
+      <div className="mx-auto flex max-w-7xl items-center overflow-x-auto px-4 [scrollbar-width:none]">
+        <span className="mr-3 shrink-0 text-sm font-bold tracking-wide text-gold">RADAR MACRO</span>
         {LINKS.map((l) => {
           const active = pathname === l.href;
           return (
             <Link
               key={l.href}
+              ref={active ? activeRef : undefined}
               href={l.href}
-              className={
-                active
-                  ? "rounded-md bg-blue-600 px-3 py-1.5 font-medium text-white"
-                  : "rounded-md px-3 py-1.5 text-zinc-600 hover:bg-zinc-100 hover:text-black dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-50"
-              }
+              aria-current={active ? "page" : undefined}
+              className={`whitespace-nowrap border-b-2 px-3 py-3 text-sm font-medium transition-colors ${
+                active ? "border-gold text-gold-bright" : "border-transparent text-text-muted hover:text-text"
+              }`}
             >
               {l.label}
             </Link>

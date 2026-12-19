@@ -73,15 +73,15 @@ export default async function ForexPage({
   const carryIdeas = buildCarryIdeas(signals);
 
   return (
-    <div className="mx-auto max-w-3xl px-6 py-12">
+    <div className="mx-auto w-full max-w-7xl px-4 py-6">
       <h1 className="text-2xl font-semibold text-black dark:text-zinc-50">Forex</h1>
-      <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+      <p className="mt-1 max-w-4xl text-sm text-zinc-600 dark:text-zinc-400">
         Dados reais via Yahoo Finance (sem chave de API). →{" "}
         <Link href="/forex/carteira" className="text-amber-600 hover:underline dark:text-amber-400">
           Minha Carteira Forex (corretoras)
         </Link>
       </p>
-      <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+      <p className="mt-1 max-w-4xl text-sm text-zinc-600 dark:text-zinc-400">
         Força relativa das moedas (diário e semanal) + assimetria de triangulação + viés de carry
         (juros atualizados manualmente em {POLICY_RATES_UPDATED_AT}). Heurística de leitura de
         fluxo, não recomendação de entrada/saída.
@@ -110,12 +110,12 @@ export default async function ForexPage({
       {mainFx.length > 0 && (
         <>
           <h2 className="mt-8 text-lg font-medium text-black dark:text-zinc-50">Pares principais (G8 + BRL)</h2>
-          <div className="mt-3 divide-y divide-zinc-100 rounded-lg border border-zinc-200 bg-white dark:divide-zinc-900 dark:border-zinc-800 dark:bg-zinc-950">
+          <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
             {mainFx.map((q) => (
-              <div key={q.label} className="flex items-center justify-between px-4 py-2 text-sm">
-                <span className="font-medium text-black dark:text-zinc-50">{q.label}</span>
-                <div className="flex items-baseline gap-2">
-                  <span className="text-zinc-700 dark:text-zinc-300">{q.price < 10 ? q.price.toFixed(4) : q.price.toFixed(2)}</span>
+              <div key={q.label} className="rounded-lg border border-border bg-panel-alt px-4 py-3 text-sm tabular-nums">
+                <span className="text-xs text-text-muted">{q.label}</span>
+                <div className="mt-1 flex flex-wrap items-baseline justify-between gap-x-2">
+                  <span className="text-xl font-bold text-text">{q.price < 10 ? q.price.toFixed(4) : q.price.toFixed(2)}</span>
                   <span className={changeColor(q.changePct)}>
                     {q.changePct >= 0 ? "+" : ""}
                     {q.changePct.toFixed(2)}%
@@ -162,12 +162,12 @@ export default async function ForexPage({
             </div>
             <button
               type="submit"
-              className="rounded bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700"
+              className="rounded bg-gold px-3 py-1.5 text-sm font-medium text-black hover:bg-gold-bright"
             >
               Aplicar
             </button>
           </form>
-          <ul className="mt-3 space-y-2">
+          <ul className="mt-3 grid gap-2 lg:grid-cols-2">
             {ideas.slice(0, ideaCount).map((idea, i) => (
               <li
                 key={i}
@@ -193,7 +193,7 @@ export default async function ForexPage({
           <h2 className="mt-10 text-lg font-medium text-black dark:text-zinc-50">
             Força relativa das moedas (hoje)
           </h2>
-          <ul className="mt-3 space-y-2">
+          <ul className="mt-3 grid gap-2 lg:grid-cols-2">
             {strength.map((s) => (
               <li key={s.currency} className="flex items-center gap-3 text-sm">
                 <span className="w-10 font-mono text-zinc-700 dark:text-zinc-300">{s.currency}</span>
@@ -306,7 +306,7 @@ export default async function ForexPage({
             Usa a mesma caixinha de &quot;quantas ideias mostrar&quot; acima. Heurística, não
             recomendação de investimento.
           </p>
-          <ul className="mt-3 space-y-2">
+          <ul className="mt-3 grid gap-2 lg:grid-cols-2">
             {entradas.slice(0, ideaCount).map((e, i) => (
               <li
                 key={i}

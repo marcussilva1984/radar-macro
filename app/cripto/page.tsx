@@ -49,9 +49,9 @@ export default async function CriptoPage({
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-6 py-12">
+    <div className="mx-auto w-full max-w-7xl px-4 py-6">
       <h1 className="text-2xl font-semibold text-black dark:text-zinc-50">Cripto</h1>
-      <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+      <p className="mt-1 max-w-4xl text-sm text-zinc-600 dark:text-zinc-400">
         BTC como referência de tendência, força relativa por setor, medo/ganância e a narrativa
         mais comentada nos vídeos que você acompanha. Heurística de leitura, não recomendação de
         entrada/saída. Atualiza a cada carregamento da página (fontes públicas, sem cache).
@@ -80,7 +80,7 @@ export default async function CriptoPage({
                 className="mt-1 w-20 rounded border border-zinc-300 bg-white px-2 py-1.5 text-sm text-black dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50"
               />
             </div>
-            <button type="submit" className="rounded bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700">
+            <button type="submit" className="rounded bg-gold px-3 py-1.5 text-sm font-medium text-black hover:bg-gold-bright">
               Aplicar
             </button>
           </form>
@@ -94,7 +94,7 @@ export default async function CriptoPage({
                 <span className="font-medium text-blue-600 dark:text-blue-400">fraco</span>. O
                 número entre parênteses é o grau de convicção bruto.
               </p>
-              <ul className="mt-3 space-y-2">
+              <ul className="mt-3 grid gap-2 lg:grid-cols-2">
                 {board.ideas.slice(0, ideaCount).map((idea, i) => (
                   <li key={i} className={`rounded-lg border p-3 text-sm ${CONVICTION_STYLE[idea.conviction]}`}>
                     <div className="flex items-center gap-2">
@@ -118,7 +118,7 @@ export default async function CriptoPage({
                 específico do ativo do movimento geral do mercado cripto. Heurística, não
                 recomendação de entrada/saída.
               </p>
-              <ul className="mt-3 space-y-2">
+              <ul className="mt-3 grid gap-2 lg:grid-cols-2">
                 {board.entradas.slice(0, ideaCount).map((e, i) => (
                   <li key={i} className={`rounded-lg border p-3 text-sm ${CONVICTION_STYLE[e.conviction]}`}>
                     <div className="flex items-center gap-2">
@@ -174,7 +174,7 @@ export default async function CriptoPage({
               <h2 className="mt-8 text-lg font-medium text-black dark:text-zinc-50">Medo &amp; Ganância</h2>
               <div className="mt-3 rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950">
                 <p className="text-3xl font-semibold text-black dark:text-zinc-50">{board.fearGreed.value}/100</p>
-                <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{board.fearGreed.classification}</p>
+                <p className="mt-1 max-w-4xl text-sm text-zinc-600 dark:text-zinc-400">{board.fearGreed.classification}</p>
               </div>
             </>
           )}

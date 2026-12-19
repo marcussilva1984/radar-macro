@@ -23,9 +23,9 @@ export default async function FluxoPage() {
   const maxAbs = Math.max(0.01, ...nodes.map((n) => Math.abs(n.weeklyChangePct)));
 
   return (
-    <div className="mx-auto max-w-3xl px-6 py-12">
+    <div className="mx-auto w-full max-w-7xl px-4 py-6">
       <h1 className="text-2xl font-semibold text-black dark:text-zinc-50">Mapa de Fluxo</h1>
-      <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+      <p className="mt-1 max-w-4xl text-sm text-zinc-600 dark:text-zinc-400">
         Pra onde o dinheiro migrou na semana — moedas, ouro, prata, cobre, commodities (DBC),
         treasuries, BTC, S&amp;P, Dólar (DXY) e Dólar Amplo (Fed) na mesma régua de comparação,
         do que mais subiu ao que mais caiu. DXY é dominado por EUR/JPY (~72%); o Dólar Amplo usa

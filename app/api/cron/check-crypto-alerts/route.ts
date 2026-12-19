@@ -2,6 +2,9 @@ import { NextResponse } from "next/server";
 import { getCryptoBoard } from "@/lib/cryptoBoard";
 import { sendTelegramMessage } from "@/lib/telegram";
 
+// Título de vídeo é texto de terceiros: um "<" solto faz o Telegram recusar a mensagem inteira.
+const escapeHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
 export const maxDuration = 30;
 
 // Roda 1x/dia — manda só as ideias FORTE do board de Cripto (mesma lógica já usada na página),
@@ -20,7 +23,7 @@ export async function GET(req: Request) {
     if (strong.length > 0) {
       const lines = strong.map((i) => {
         const videoBlock = i.videos && i.videos.length > 0
-          ? "\n\n" + i.videos.map((v) => `📺 <a href="https://youtube.com/watch?v=${v.videoId}">${v.title}</a>`).join("\n")
+          ? "\n\n" + i.videos.map((v) => `📺 <a href="https://youtube.com/watch?v=${v.videoId}">${escapeHtml(v.title)}</a>`).join("\n")
           : "";
         return `🔴 <b>${i.title}</b>\n${i.detail}${videoBlock}`;
       });

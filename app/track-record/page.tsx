@@ -45,7 +45,7 @@ export default async function TrackRecordPage() {
   const hitPct = stats?.hitRatePct ?? null;
 
   return (
-    <div className="mx-auto max-w-3xl px-6 py-12">
+    <div className="mx-auto w-full max-w-7xl px-4 py-6">
       <h1 className="text-2xl font-semibold text-black dark:text-zinc-50">Track Record — Ideias Fortes</h1>
       <p className="mt-1 text-sm text-zinc-500">
         Cada semana, o Radar salva um snapshot das ideias de Forex com sinal definido. Após 7 dias,

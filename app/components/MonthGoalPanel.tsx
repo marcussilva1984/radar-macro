@@ -120,7 +120,7 @@ export function MonthGoalPanel({
           <button
             onClick={saveGoal}
             disabled={saveStatus === "saving" || goalVal === initialGoalPct}
-            className="rounded bg-blue-600 px-3 py-1 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-40"
+            className="rounded bg-gold px-3 py-1 text-sm font-medium text-black hover:bg-gold-bright disabled:opacity-40"
           >
             {saveStatus === "saving" ? "Salvando…" : "Salvar meta"}
           </button>

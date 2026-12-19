@@ -39,9 +39,9 @@ export default async function SemanaPage() {
   const [current, previous] = weeks;
 
   return (
-    <div className="mx-auto max-w-3xl px-6 py-12">
+    <div className="mx-auto w-full max-w-7xl px-4 py-6">
       <h1 className="text-2xl font-semibold text-black dark:text-zinc-50">Resumo da semana</h1>
-      <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+      <p className="mt-1 max-w-4xl text-sm text-zinc-600 dark:text-zinc-400">
         Gerado automaticamente toda sexta (cron <code>/api/cron/weekly-summary</code>): os
         eventos de maior desvio estatístico da semana + o calendário macro conhecido pra semana
         seguinte.
@@ -61,11 +61,11 @@ export default async function SemanaPage() {
       )}
 
       {current && (
-        <div className="mt-8 rounded-lg border border-blue-200 bg-blue-50 p-6 dark:border-blue-900 dark:bg-blue-950">
-          <p className="text-xs font-medium text-blue-700 dark:text-blue-300">
+        <div className="mt-8 rounded-lg border border-l-2 border-border border-l-gold bg-panel p-6">
+          <p className="text-xs font-medium text-gold-bright">
             Semana atual — {current.weekStart.toLocaleDateString("pt-BR")}
           </p>
-          <pre className="mt-2 whitespace-pre-wrap font-sans text-sm text-blue-950 dark:text-blue-100">
+          <pre className="mt-2 whitespace-pre-wrap font-sans text-sm text-text">
             {current.summary}
           </pre>
         </div>
@@ -95,7 +95,7 @@ export default async function SemanaPage() {
                 (força vs Ibovespa) e, nos FIIs, dividend yield + desconto da cota. Heurística de
                 leitura, não recomendação de investimento.
               </p>
-              <ul className="mt-3 space-y-2">
+              <ul className="mt-3 grid gap-2 lg:grid-cols-2">
                 {group.items.map((i) => (
                   <li
                     key={i.id}

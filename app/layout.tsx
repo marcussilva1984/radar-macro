@@ -26,12 +26,12 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="pt-BR"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} dark h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-zinc-50 dark:bg-black">
+      <body className="min-h-full flex flex-col bg-bg text-text">
         <Ticker items={tickerItems} />
         <Nav />
-        {children}
+        <div className="page-content flex-1">{children}</div>
       </body>
     </html>
   );

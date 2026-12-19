@@ -21,7 +21,7 @@ interface BondOption {
   source: string;
 }
 
-const FIELD = "w-full bg-zinc-100 dark:bg-gray-700 border border-zinc-300 dark:border-gray-600 text-zinc-900 dark:text-white text-sm rounded px-3 py-2 focus:outline-none focus:border-blue-500";
+const FIELD = "w-full bg-zinc-100 dark:bg-gray-700 border border-zinc-300 dark:border-gray-600 text-zinc-900 dark:text-white text-sm rounded px-3 py-2 focus:outline-none focus:border-gold";
 const LABEL = "block text-xs text-zinc-600 dark:text-gray-400 mb-1";
 
 const DAY = 86_400_000;
@@ -152,7 +152,7 @@ export function Portfolio({ bonds }: { bonds: BondOption[] }) {
           </label>
         </div>
         {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
-        <button type="submit" className="text-sm px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700">Adicionar</button>
+        <button type="submit" className="text-sm px-4 py-2 rounded-lg bg-gold text-black hover:bg-gold-bright">Adicionar</button>
       </form>
 
       {positions.length === 0 ? (

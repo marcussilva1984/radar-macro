@@ -62,11 +62,11 @@ export default async function CorrelacoesPage() {
   const sorted = [...shifts].sort((x, y) => order[convictionOf(x.shift)] - order[convictionOf(y.shift)]);
 
   return (
-    <div className="mx-auto max-w-3xl px-6 py-12">
+    <div className="mx-auto w-full max-w-7xl px-4 py-6">
       <h1 className="text-2xl font-semibold text-black dark:text-zinc-50">
         Correlação entre classes de ativo
       </h1>
-      <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+      <p className="mt-1 max-w-4xl text-sm text-zinc-600 dark:text-zinc-400">
         Como cada par de ativos anda junto (ou opostos) nos últimos 7 dias comparado com os
         últimos 30. Quando os dois números divergem muito, a relação &quot;de sempre&quot; entre
         essas duas classes mudou nesta semana — isso costuma indicar uma narrativa nova no
@@ -85,7 +85,7 @@ export default async function CorrelacoesPage() {
       )}
 
       {!error && (
-        <ul className="mt-6 space-y-3">
+        <ul className="mt-6 grid gap-3 lg:grid-cols-2">
           {sorted.map((s) => {
             const conviction = convictionOf(s.shift);
             return (
@@ -128,7 +128,7 @@ export default async function CorrelacoesPage() {
         <div className="mt-12">
           <h2 className="text-lg font-medium text-black dark:text-zinc-50">Histórico de quebras por semana</h2>
           <p className="mt-1 text-xs text-zinc-500">Top-5 pares com maior quebra salvo toda sexta.</p>
-          <div className="mt-4 space-y-6">
+          <div className="mt-4 grid gap-6 lg:grid-cols-2">
             {history.map((week) => (
               <div key={week.weekStart.toISOString()}>
                 <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-400">

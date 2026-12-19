@@ -32,13 +32,6 @@ function fearGreedColor(value: number): string {
   if (value <= 75) return "text-lime-600 dark:text-lime-400";
   return "text-green-600 dark:text-green-400";
 }
-function fearGreedBorder(value: number): string {
-  if (value <= 24) return "border-red-500";
-  if (value <= 44) return "border-orange-500";
-  if (value <= 55) return "border-zinc-400";
-  if (value <= 75) return "border-lime-500";
-  return "border-green-500";
-}
 function fearGreedBar(value: number): string {
   if (value <= 24) return "bg-red-500";
   if (value <= 44) return "bg-orange-500";
@@ -58,23 +51,19 @@ function StatTile({
   label,
   value,
   sub,
-  icon,
-  accent,
 }: {
   label: string;
   value: string;
   sub?: string;
-  icon: string;
-  accent: string;
 }) {
   return (
     <div
-      className={`rounded-lg border-t-4 bg-zinc-50 p-3 dark:bg-zinc-900 ${accent}`}
+      className="rounded-lg border border-border bg-panel-alt px-4 py-3"
     >
       <p className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">
-        {icon} {label}
+        {label}
       </p>
-      <p className="mt-1 text-sm font-semibold text-black dark:text-zinc-50">{value}</p>
+      <p className="mt-1 text-xl font-bold tabular-nums text-text">{value}</p>
       {sub && <p className="mt-0.5 text-xs text-zinc-500">{sub}</p>}
     </div>
   );
@@ -118,12 +107,12 @@ export default async function Home() {
         }));
 
   return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-black">
-      <main className="mx-auto max-w-3xl px-6 py-12">
-        <h1 className="flex items-center gap-2 text-2xl font-semibold text-black dark:text-zinc-50">
-          <span className="text-3xl">📡</span> Radar Semanal
+    <div>
+      <main className="mx-auto w-full max-w-7xl px-4 py-6">
+        <h1 className="text-2xl font-semibold text-black dark:text-zinc-50">
+          Radar Semanal
         </h1>
-        <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+        <p className="mt-1 max-w-4xl text-sm text-zinc-600 dark:text-zinc-400">
           Foco: EUA (Fed, política, comércio), macroeconomia, geopolítica, criptoativos e bancos
           centrais — leitura de fluxo e narrativa, não notícia crua (isso já tem no Terminal de
           Mercado).
@@ -136,13 +125,14 @@ export default async function Home() {
           </div>
         )}
 
+        <div className="mt-6 grid gap-3 lg:grid-cols-2">
         {tension && (
-          <div className="mt-4 rounded-lg border-l-4 border-purple-500 bg-white p-4 shadow-sm dark:bg-zinc-950">
+          <div className="rounded-lg border border-l-2 border-border border-l-gold bg-panel p-4">
             <div className="flex items-center justify-between">
-              <p className="text-xs font-medium text-purple-600 dark:text-purple-400">
-                ⚡ Índice de Tensão do Radar
+              <p className="text-sm font-semibold uppercase tracking-wide text-gold-bright">
+                Índice de Tensão do Radar
               </p>
-              <span className={`text-2xl font-bold ${TENSION_STYLE[tension.level]}`}>
+              <span className={`text-4xl font-bold tabular-nums ${TENSION_STYLE[tension.level]}`}>
                 {tension.score}
                 <span className="text-sm font-normal opacity-60">/100</span>
               </span>
@@ -161,13 +151,13 @@ export default async function Home() {
 
         {fearGreed && (
           <div
-            className={`mt-4 rounded-lg border-l-4 bg-white p-4 shadow-sm dark:bg-zinc-950 ${fearGreedBorder(fearGreed.value)}`}
+            className="rounded-lg border border-l-2 border-border border-l-gold bg-panel p-4"
           >
             <div className="flex items-center justify-between">
-              <p className={`text-xs font-medium ${fearGreedColor(fearGreed.value)}`}>
-                😨🤑 Medo &amp; Ganância (cripto)
+              <p className="text-sm font-semibold uppercase tracking-wide text-gold-bright">
+                Medo &amp; Ganância (cripto)
               </p>
-              <span className={`text-2xl font-bold ${fearGreedColor(fearGreed.value)}`}>
+              <span className={`text-4xl font-bold tabular-nums ${fearGreedColor(fearGreed.value)}`}>
                 {fearGreed.value}
                 <span className="text-sm font-normal opacity-60">/100</span>
               </span>
@@ -187,13 +177,13 @@ export default async function Home() {
           </div>
         )}
 
+        </div>
+
         {tension && (
-          <div className="mt-4">
-            <p className="mb-2 text-xs font-medium text-zinc-500">📊 Semana em números</p>
-            <div className="grid grid-cols-2 gap-2">
+          <div className="mt-6">
+            <h2 className="mb-3">Semana em números</h2>
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
               <StatTile
-                icon="🔥"
-                accent="border-orange-400"
                 label="Maior movimento"
                 value={
                   tension.topFlowNode
@@ -203,15 +193,11 @@ export default async function Home() {
                 sub="no Mapa de Fluxo, na semana"
               />
               <StatTile
-                icon="🎯"
-                accent="border-red-400"
                 label="Ideias fortes"
                 value={`${tension.forteIdeasCount} de ${tension.totalIdeasCount}`}
                 sub="convicção forte no Forex"
               />
               <StatTile
-                icon="🔀"
-                accent="border-amber-400"
                 label="Maior quebra"
                 value={
                   tension.topCorrelationBreak
@@ -225,8 +211,6 @@ export default async function Home() {
                 }
               />
               <StatTile
-                icon="📅"
-                accent="border-blue-400"
                 label="Próximo evento"
                 value={tension.nextEvent ? `${tension.nextEvent.daysUntil}d` : "—"}
                 sub={tension.nextEvent?.title}
@@ -236,10 +220,9 @@ export default async function Home() {
         )}
 
         {usEvents.length > 0 && (
-          <div className="mt-4 rounded-lg border-l-4 border-indigo-500 bg-white p-4 shadow-sm dark:bg-zinc-950">
-            <p className="text-xs font-medium text-indigo-600 dark:text-indigo-400">
-              🗓️ Calendário da semana (EUA) — CPI, PPI, ADP, payroll, confiança do consumidor,
-              falas do Fed etc.
+          <div className="mt-6 rounded-lg border border-l-2 border-border border-l-gold bg-panel p-4">
+            <p className="text-sm font-semibold uppercase tracking-wide text-gold-bright">
+              Calendário da semana (EUA)
             </p>
             <ul className="mt-2 divide-y divide-zinc-100 dark:divide-zinc-800">
               {usEvents.map((e) => (

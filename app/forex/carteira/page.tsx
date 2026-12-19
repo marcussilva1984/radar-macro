@@ -187,10 +187,10 @@ export default async function CarteiraPage({
   }
 
   return (
-    <div className="mx-auto grid max-w-6xl gap-8 px-6 py-12 lg:grid-cols-[minmax(0,1fr)_320px]">
+    <div className="mx-auto grid w-full max-w-7xl gap-6 px-4 py-6 lg:grid-cols-[minmax(0,1fr)_320px]">
       <div className="min-w-0">
       <h1 className="text-2xl font-semibold text-black dark:text-zinc-50">Carteira</h1>
-      <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+      <p className="mt-1 max-w-4xl text-sm text-zinc-600 dark:text-zinc-400">
         Saldo das suas corretoras de forex (preenchimento manual). Lucro descontando
         depósitos/retiradas do período, pra não confundir aporte com ganho — em USD.
       </p>
@@ -265,7 +265,7 @@ export default async function CarteiraPage({
           {insights.length > 0 && (
             <>
               <h2 className="mt-8 text-lg font-medium text-black dark:text-zinc-50">Insights</h2>
-              <ul className="mt-3 space-y-2">
+              <ul className="mt-3 grid gap-2 lg:grid-cols-2">
                 {insights.map((text, i) => (
                   <li
                     key={i}
@@ -352,7 +352,7 @@ export default async function CarteiraPage({
             </div>
             <button
               type="submit"
-              className="rounded bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700"
+              className="rounded bg-gold px-3 py-1.5 text-sm font-medium text-black hover:bg-gold-bright"
             >
               Aplicar
             </button>

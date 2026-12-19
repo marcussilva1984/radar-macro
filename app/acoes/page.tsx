@@ -150,7 +150,7 @@ export default function AcoesPage() {
 
   if (loading) {
     return (
-      <main className="max-w-6xl mx-auto px-4 py-8">
+      <main className="mx-auto w-full max-w-7xl px-4 py-6">
         <h1 className="text-2xl font-bold text-white mb-4">Ações B3</h1>
         <p className="text-gray-400">Carregando dados...</p>
       </main>
@@ -158,7 +158,7 @@ export default function AcoesPage() {
   }
 
   return (
-    <main className="max-w-6xl mx-auto px-4 py-8 space-y-10">
+    <main className="mx-auto w-full max-w-7xl px-4 py-6 space-y-10">
       <h1 className="text-2xl font-bold text-white">Ações B3</h1>
 
       {/* 1. Radar de Momentum */}
@@ -176,7 +176,7 @@ export default function AcoesPage() {
               onClick={() => setSector(s)}
               className={`text-xs px-3 py-1 rounded-full border transition-colors ${
                 sector === s
-                  ? "bg-blue-600 border-blue-600 text-white"
+                  ? "bg-gold border-gold text-black"
                   : "border-gray-600 text-gray-400 hover:border-gray-400"
               }`}
             >
@@ -196,7 +196,7 @@ export default function AcoesPage() {
               value={daysInput}
               onChange={(e) => handleDaysInput(e.target.value)}
               onBlur={() => setDaysInput(String(days))}
-              className="w-16 bg-gray-800 border border-gray-600 text-white text-sm text-center rounded px-2 py-1 focus:outline-none focus:border-blue-500"
+              className="w-16 bg-gray-800 border border-gray-600 text-white text-sm text-center rounded px-2 py-1 focus:outline-none focus:border-gold"
             />
             <span className="text-xs text-gray-500">(1–30)</span>
           </div>
@@ -209,7 +209,7 @@ export default function AcoesPage() {
               value={maxInput}
               onChange={(e) => handleMaxInput(e.target.value)}
               onBlur={() => setMaxInput(String(maxRows))}
-              className="w-16 bg-gray-800 border border-gray-600 text-white text-sm text-center rounded px-2 py-1 focus:outline-none focus:border-blue-500"
+              className="w-16 bg-gray-800 border border-gray-600 text-white text-sm text-center rounded px-2 py-1 focus:outline-none focus:border-gold"
             />
             <span className="text-xs text-gray-500">de {baseRows.length}</span>
           </div>

@@ -154,14 +154,15 @@ export default function AlertasPage() {
   const history = alerts.filter((a) => a.active !== "true");
 
   return (
-    <div className="mx-auto max-w-2xl px-6 py-12">
-      <h1 className="text-2xl font-semibold text-black dark:text-zinc-50">🔔 Alertas de Preço</h1>
+    <div className="mx-auto w-full max-w-7xl px-4 py-6">
+      <h1 className="text-2xl font-semibold text-black dark:text-zinc-50">Alertas de Preço</h1>
       <p className="mt-1 text-sm text-zinc-500">
-        Receba uma mensagem no Telegram quando o preço atingir o alvo. Checado a cada hora.
+        Receba uma mensagem no Telegram quando o preço atingir o alvo. Checado a cada 5 minutos.
       </p>
 
+      <div className="mt-6 grid items-start gap-6 lg:grid-cols-[340px_minmax(0,1fr)]">
       {/* Formulário */}
-      <form onSubmit={handleCreate} className="mt-8 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-5 space-y-4">
+      <form onSubmit={handleCreate} className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-5 space-y-4">
         <h2 className="text-base font-medium text-black dark:text-zinc-50">Novo alerta</h2>
         <CoinSearch onSelect={setSelectedCoin} />
         <div className="grid grid-cols-2 gap-3">
@@ -193,7 +194,7 @@ export default function AlertasPage() {
           <button
             type="submit"
             disabled={saving}
-            className="rounded bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+            className="rounded bg-gold px-4 py-2 text-sm font-medium text-black hover:bg-gold-bright disabled:opacity-50"
           >
             {saving ? "Salvando…" : "Criar alerta"}
           </button>
@@ -201,14 +202,15 @@ export default function AlertasPage() {
         </div>
       </form>
 
+      <div className="min-w-0">
       {/* Alertas ativos */}
-      <h2 className="mt-10 text-base font-medium text-black dark:text-zinc-50">
+      <h2 className="text-base font-medium text-black dark:text-zinc-50">
         Ativos ({active.length})
       </h2>
       {loading ? (
         <p className="mt-3 text-sm text-zinc-500">Carregando…</p>
       ) : active.length === 0 ? (
-        <p className="mt-3 text-sm text-zinc-500">Nenhum alerta ativo. Crie um acima.</p>
+        <p className="mt-3 text-sm text-zinc-500">Nenhum alerta ativo. Crie o primeiro no formulário.</p>
       ) : (
         <ul className="mt-3 divide-y divide-zinc-100 dark:divide-zinc-800 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950">
           {active.map((a) => {
@@ -218,7 +220,7 @@ export default function AlertasPage() {
               ((a.direction === "above" && current >= a.targetPrice) ||
                 (a.direction === "below" && current <= a.targetPrice));
             return (
-              <li key={a.id} className="flex items-center justify-between px-4 py-3 gap-4">
+              <li key={a.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3 tabular-nums">
                 <div className="flex items-center gap-3 min-w-0">
                   <span className="w-16 font-semibold text-black dark:text-zinc-50 shrink-0">{a.symbol}</span>
                   <span className="text-zinc-400 text-xs shrink-0">
@@ -269,6 +271,8 @@ export default function AlertasPage() {
           </ul>
         </>
       )}
+      </div>
+      </div>
     </div>
   );
 }

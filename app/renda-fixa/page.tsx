@@ -83,7 +83,7 @@ type Allocs = Record<ClassKey, number>;
 
 const parseBRL = (s: string) => parseFloat(s.replace(/\./g, "").replace(",", ".")) || 0;
 
-const FIELD = "bg-zinc-100 dark:bg-gray-700 border border-zinc-300 dark:border-gray-600 text-zinc-900 dark:text-white rounded px-3 py-2 focus:outline-none focus:border-blue-500";
+const FIELD = "bg-zinc-100 dark:bg-gray-700 border border-zinc-300 dark:border-gray-600 text-zinc-900 dark:text-white rounded px-3 py-2 focus:outline-none focus:border-gold";
 
 function Simulator({ bonds }: { bonds: Bond[] }) {
   const [year, setYear] = useState(2035);
@@ -260,7 +260,7 @@ export default function RendaFixaPage() {
   }
 
   return (
-    <main className="w-full max-w-4xl mx-auto px-4 py-8 space-y-8">
+    <main className="mx-auto w-full max-w-7xl px-4 py-6 space-y-8">
       <div className="flex items-start justify-between flex-wrap gap-2">
         <div>
           <h1 className="text-2xl font-bold text-zinc-900 dark:text-white">Tesouro Prefixado</h1>
@@ -277,7 +277,7 @@ export default function RendaFixaPage() {
         {([["simular", "Simular um ano"], ["comparar", "Comparar todos os anos"], ["carteira", "Minha carteira"]] as const).map(([key, label]) => (
           <button key={key} onClick={() => setTab(key)}
             className={`text-sm pb-2 -mb-px border-b-2 ${
-              tab === key ? "border-blue-600 font-semibold text-zinc-900 dark:text-white" : "border-transparent text-gray-500"
+              tab === key ? "border-gold font-semibold text-zinc-900 dark:text-white" : "border-transparent text-gray-500"
             }`}>
             {label}
           </button>
@@ -303,13 +303,13 @@ export default function RendaFixaPage() {
       <div className="flex gap-2">
         <button onClick={() => setUseAllocator(false)}
           className={`text-sm px-4 py-2 rounded-lg border transition-colors ${
-            !useAllocator ? "bg-blue-600 border-blue-600 text-white" : "border-zinc-300 dark:border-gray-600 text-zinc-600 dark:text-gray-400 hover:border-gray-400"
+            !useAllocator ? "bg-gold border-gold text-black" : "border-zinc-300 dark:border-gray-600 text-zinc-600 dark:text-gray-400 hover:border-gray-400"
           }`}>
           Aporte direto no Prefixado
         </button>
         <button onClick={() => setUseAllocator(true)}
           className={`text-sm px-4 py-2 rounded-lg border transition-colors ${
-            useAllocator ? "bg-blue-600 border-blue-600 text-white" : "border-zinc-300 dark:border-gray-600 text-zinc-600 dark:text-gray-400 hover:border-gray-400"
+            useAllocator ? "bg-gold border-gold text-black" : "border-zinc-300 dark:border-gray-600 text-zinc-600 dark:text-gray-400 hover:border-gray-400"
           }`}>
           Planejar por carteira completa
         </button>
@@ -322,18 +322,18 @@ export default function RendaFixaPage() {
             <label className="block text-xs text-zinc-600 dark:text-gray-400 mb-1">Aporte inicial (R$)</label>
             <input type="text" value={pvInput}
               onChange={(e) => { setPvInput(e.target.value); const n = parseFloat(e.target.value.replace(/\./g,"").replace(",",".")); if (!isNaN(n)) setPv(n); }}
-              className="w-32 bg-zinc-100 dark:bg-gray-700 border border-zinc-300 dark:border-gray-600 text-zinc-900 dark:text-white text-sm rounded px-3 py-2 focus:outline-none focus:border-blue-500" />
+              className="w-32 bg-zinc-100 dark:bg-gray-700 border border-zinc-300 dark:border-gray-600 text-zinc-900 dark:text-white text-sm rounded px-3 py-2 focus:outline-none focus:border-gold" />
           </div>
           <div>
             <label className="block text-xs text-zinc-600 dark:text-gray-400 mb-1">Aporte mensal no Prefixado (R$)</label>
             <input type="text" value={pmtInput}
               onChange={(e) => setPmtInput(e.target.value)}
-              className="w-36 bg-zinc-100 dark:bg-gray-700 border border-zinc-300 dark:border-gray-600 text-zinc-900 dark:text-white text-sm rounded px-3 py-2 focus:outline-none focus:border-blue-500" />
+              className="w-36 bg-zinc-100 dark:bg-gray-700 border border-zinc-300 dark:border-gray-600 text-zinc-900 dark:text-white text-sm rounded px-3 py-2 focus:outline-none focus:border-gold" />
             <div className="flex gap-1 mt-2">
               {[200, 300, 400, 500].map((v) => (
                 <button key={v} onClick={() => setPmtInput(String(v))}
                   className={`text-xs px-2 py-0.5 rounded border transition-colors ${
-                    pmt === v ? "bg-blue-600 border-blue-600 text-white" : "border-zinc-300 dark:border-gray-600 text-gray-500 hover:border-gray-400 hover:text-zinc-900 dark:hover:text-gray-300"
+                    pmt === v ? "bg-gold border-gold text-black" : "border-zinc-300 dark:border-gray-600 text-gray-500 hover:border-gray-400 hover:text-zinc-900 dark:hover:text-gray-300"
                   }`}>{v}</button>
               ))}
             </div>
@@ -349,12 +349,12 @@ export default function RendaFixaPage() {
               <label className="block text-xs text-zinc-600 dark:text-gray-400 mb-1">Total mensal disponível (R$)</label>
               <input type="text" value={totalInput}
                 onChange={(e) => setTotalInput(e.target.value)}
-                className="w-36 bg-zinc-100 dark:bg-gray-700 border border-zinc-300 dark:border-gray-600 text-zinc-900 dark:text-white text-sm rounded px-3 py-2 focus:outline-none focus:border-blue-500" />
+                className="w-36 bg-zinc-100 dark:bg-gray-700 border border-zinc-300 dark:border-gray-600 text-zinc-900 dark:text-white text-sm rounded px-3 py-2 focus:outline-none focus:border-gold" />
               <div className="flex gap-1 mt-2">
                 {[1000, 1500, 2000, 3000].map((v) => (
                   <button key={v} onClick={() => setTotalInput(String(v))}
                     className={`text-xs px-2 py-0.5 rounded border transition-colors ${
-                      totalMonthly === v ? "bg-blue-600 border-blue-600 text-white" : "border-zinc-300 dark:border-gray-600 text-gray-500 hover:border-gray-400 hover:text-zinc-900 dark:hover:text-gray-300"
+                      totalMonthly === v ? "bg-gold border-gold text-black" : "border-zinc-300 dark:border-gray-600 text-gray-500 hover:border-gray-400 hover:text-zinc-900 dark:hover:text-gray-300"
                     }`}>{v}</button>
                 ))}
               </div>
@@ -363,7 +363,7 @@ export default function RendaFixaPage() {
               <label className="block text-xs text-zinc-600 dark:text-gray-400 mb-1">Aporte inicial (R$)</label>
               <input type="text" value={pvInput}
                 onChange={(e) => { setPvInput(e.target.value); const n = parseFloat(e.target.value.replace(/\./g,"").replace(",",".")); if (!isNaN(n)) setPv(n); }}
-                className="w-32 bg-zinc-100 dark:bg-gray-700 border border-zinc-300 dark:border-gray-600 text-zinc-900 dark:text-white text-sm rounded px-3 py-2 focus:outline-none focus:border-blue-500" />
+                className="w-32 bg-zinc-100 dark:bg-gray-700 border border-zinc-300 dark:border-gray-600 text-zinc-900 dark:text-white text-sm rounded px-3 py-2 focus:outline-none focus:border-gold" />
             </div>
           </div>
 
@@ -444,7 +444,7 @@ export default function RendaFixaPage() {
         <div>
           <label className="block text-xs text-zinc-600 dark:text-gray-400 mb-1">Minha meta no vencimento (R$)</label>
           <input type="text" value={goalInput} onChange={(e) => setGoalInput(e.target.value)}
-            className="w-36 bg-zinc-100 dark:bg-gray-700 border border-zinc-300 dark:border-gray-600 text-zinc-900 dark:text-white text-sm rounded px-3 py-2 focus:outline-none focus:border-blue-500" />
+            className="w-36 bg-zinc-100 dark:bg-gray-700 border border-zinc-300 dark:border-gray-600 text-zinc-900 dark:text-white text-sm rounded px-3 py-2 focus:outline-none focus:border-gold" />
         </div>
       </div>
 
