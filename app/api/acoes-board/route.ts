@@ -1,7 +1,7 @@
-﻿import { NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { getStockBoard } from "@/lib/b3Board";
 
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
@@ -22,4 +22,3 @@ export async function GET() {
     return NextResponse.json({ rows: [], error: (err as Error).message }, { status: 500 });
   }
 }
-

@@ -1,7 +1,7 @@
-﻿import { NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { fetchPrefixedByYear } from "@/lib/sources/anbima";
 
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
@@ -10,4 +10,3 @@ export async function GET() {
     return NextResponse.json({ years: [], error: (err as Error).message }, { status: 500 });
   }
 }
-
