@@ -79,6 +79,7 @@ export async function getTensionIndex(): Promise<TensionIndex> {
   const rank = { forte: 0, médio: 1, fraco: 2 };
   const topForexIdeas = [...ideas]
     .sort((a, b) => rank[a.conviction] - rank[b.conviction] || b.score - a.score)
+    .filter((i, n, all) => all.findIndex((x) => x.pairs[0] === i.pairs[0]) === n) // sem repetir par
     .slice(0, 3);
   const nextEvent = getNextEvent();
 
