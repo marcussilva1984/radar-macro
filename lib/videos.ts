@@ -3,19 +3,10 @@ import { db } from "@/lib/db/client";
 import { youtubeVideos } from "@/lib/db/schema";
 import { desc, gte, inArray, and } from "drizzle-orm";
 import { SEED_BR_CHANNELS, SEED_BR_CRYPTO_CHANNELS } from "@/lib/sources/youtubeChannels";
+import { classifyVideoImportance } from "@/lib/videoImportance";
 import type { Conviction } from "@/lib/forex";
 
-// Forte = menção DIRETA à política monetária ou conflito com impacto em mercado.
-// Guerra genérica (sem termo de mercado) cai pra médio.
-const MONETARY_KEYWORDS = /\bfed\b|\bpowell\b|\bfomc\b|\brate cut\b|\binterest rate\b|\bhike\b|\bpivot\b|\byield\b/i;
-const WAR_MARKET_KEYWORDS = /\b(war|guerra|iran|irã|ukraine|russia|china|sanction|sanção|tariff|tarifa)\b.*\b(oil|petróleo|dollar|dólar|sanction|sanção|tariff|tarifa|refin|pipeline|strait|hormuz|market|mercado)\b|\b(oil|petróleo|dollar|dólar|refin|pipeline|strait|hormuz)\b.*\b(war|guerra|iran|irã|ukraine|russia|china)\b/i;
-const MEDIO_KEYWORDS = /\bbitcoin\b|\bcrypto\b|\bcripto\b|\bgold\b|\bouro\b|\boil\b|\bopec\b|\binflation\b|\binflação\b|\brecession\b|\brecessão\b|\bdebasement\b|\bwar\b|\bguerra\b|\biran\b|\birã\b|\bukraine\b|\brussia\b|\bchina\b|\bsanction\b|\btariff\b/i;
-
-export function classifyVideoImportance(title: string): Conviction {
-  if (MONETARY_KEYWORDS.test(title) || WAR_MARKET_KEYWORDS.test(title)) return "forte";
-  if (MEDIO_KEYWORDS.test(title)) return "médio";
-  return "fraco";
-}
+export { classifyVideoImportance };
 
 // Tema principal do vídeo para agrupamento na página.
 export function classifyTheme(title: string): string {

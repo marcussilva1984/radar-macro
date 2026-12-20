@@ -3,9 +3,14 @@ import { db } from "@/lib/db/client";
 import { youtubeVideos } from "@/lib/db/schema";
 import type { YoutubeVideoHit } from "@/lib/sources/youtube";
 import { classifyVideoImportance } from "@/lib/videos";
+import { decodeEntities, escapeHtml } from "@/lib/htmlEntities";
 import { sendTelegramMessage } from "@/lib/telegram";
 
-export const MIN_DURATION_MINUTES = 30;
+export const MIN_DURATION_MINUTES = 20; // pedido do usuário: nada abaixo de 20 min
+
+// O RSS traz os últimos ~15 vídeos do canal, inclusive de semanas atrás; esses entram no site,
+// mas não no Telegram.
+const TELEGRAM_MAX_AGE_MS = 72 * 60 * 60 * 1000;
 
 // Insere e devolve só os vídeos REALMENTE novos (via RETURNING) — sem isso, um vídeo já
 // visto em uma rodada anterior (dentro da janela de 48h de busca) seria alertado de novo no
@@ -46,11 +51,13 @@ export interface VideoWithSubscription extends YoutubeVideoHit {
 export async function sendVideoTelegramDigest(videos: VideoWithSubscription[]): Promise<number> {
   const seen = new Set<string>();
   const unique = videos.filter((v) => {
-    if (seen.has(v.videoId)) return false;
+    if (seen.has(v.videoId) || Date.now() - v.publishedAt.getTime() > TELEGRAM_MAX_AGE_MS) return false;
     seen.add(v.videoId);
     return true;
   });
 
+  // Um "<" solto no título faz o Telegram recusar a mensagem inteira.
+  const safe = (s: string) => escapeHtml(decodeEntities(s));
   const EMOJI = { forte: "🔴", médio: "🟡" } as const;
   const lines: string[] = [];
   for (const level of ["forte", "médio"] as const) {
@@ -61,7 +68,7 @@ export async function sendVideoTelegramDigest(videos: VideoWithSubscription[]): 
     lines.push(`<b>${level.toUpperCase()} (${sorted.length})</b>`);
     for (const v of sorted) {
       const tag = v.subscribed ? "" : " 👀 não seguido";
-      lines.push(`${EMOJI[level]} <b>${v.title}</b>${tag}\n${v.channelTitle} — https://www.youtube.com/watch?v=${v.videoId}`);
+      lines.push(`${EMOJI[level]} <b>${safe(v.title)}</b>${tag}\n${safe(v.channelTitle)} — https://www.youtube.com/watch?v=${v.videoId}`);
     }
   }
 
