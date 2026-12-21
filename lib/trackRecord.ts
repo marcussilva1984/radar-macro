@@ -31,8 +31,8 @@ export async function snapshotIdeas(): Promise<number> {
   return rows.length;
 }
 
-// Avalia snapshots com >= 7 dias: busca a variação acumulada do par desde então e compara
-// com a direção prevista.
+// Avalia snapshots com >= 7 dias: variação do par entre o fechamento do snapshot e o de 7 dias
+// depois, comparada com a direção prevista.
 export async function evaluateIdeas(): Promise<number> {
   const cutoff = new Date(Date.now() - EVAL_AFTER_DAYS * 24 * 60 * 60 * 1000);
   const pending = await db
@@ -47,14 +47,19 @@ export async function evaluateIdeas(): Promise<number> {
       .from(flowSeries)
       .where(eq(flowSeries.symbol, snap.pair))
       .orderBy(desc(flowSeries.date))
-      .limit(40); // sobra pra repetidas e fins de semana, que o toDaily descarta
-    const recent = toDaily(stored).slice(-(EVAL_AFTER_DAYS + 2));
+      .limit(60); // sobra pra repetidas e fins de semana, que o toDaily descarta
+    const daily = toDaily(stored);
 
-    // Soma os changePct diários desde o snapshot como proxy de variação acumulada do par.
-    const sinceSnapshot = recent.filter((r) => r.date >= snap.createdAt && r.changePct !== null);
-    if (sinceSnapshot.length === 0) continue;
+    // Variação do fechamento do dia do snapshot até o fechamento de 7 dias depois (último dia útil
+    // até essa data). Se ainda não há fechamento novo depois do snapshot, avalia na próxima rodada.
+    const dayMs = 24 * 60 * 60 * 1000;
+    const day0 = Math.floor(snap.createdAt.getTime() / dayMs) * dayMs;
+    const lastUpTo = (limit: number) => daily.filter((r) => r.date.getTime() <= limit).at(-1);
+    const start = lastUpTo(day0);
+    const end = lastUpTo(day0 + EVAL_AFTER_DAYS * dayMs);
+    if (!start || !end || end.date.getTime() <= start.date.getTime()) continue;
 
-    const actualChangePct = sinceSnapshot.reduce((acc, r) => acc + (r.changePct ?? 0), 0);
+    const actualChangePct = ((end.close - start.close) / start.close) * 100;
     const outcome =
       (snap.signal === "alta" && actualChangePct > 0) || (snap.signal === "queda" && actualChangePct < 0)
         ? "acerto"
